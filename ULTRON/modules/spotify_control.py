@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 """
 ULTRON Spotify Control
 ======================
@@ -32,7 +33,7 @@ class SpotifyController:
         
         self._load_tokens()
         
-        # Scopes für API-Zugriff
+        # Scopes fuer API-Zugriff
         self.scopes = [
             "user-read-playback-state",
             "user-modify-playback-state",
@@ -52,7 +53,7 @@ class SpotifyController:
             return {}
     
     def _load_tokens(self):
-        """Lädt gespeicherte Tokens"""
+        """Laedt gespeicherte Tokens"""
         try:
             with open(self.token_file, 'r') as f:
                 data = json.load(f)
@@ -85,7 +86,7 @@ class SpotifyController:
         if not self.access_token:
             return None
         
-        # Token refresh wenn nötig
+        # Token refresh wenn noetig
         if self.token_expires and datetime.now() >= self.token_expires:
             self._refresh_access_token()
         
@@ -108,17 +109,17 @@ class SpotifyController:
             if response.status_code == 200:
                 return response.json()
             
-            print(f"⚠️ Spotify API Error: {response.status_code}")
+            print(f"[!] Spotify API Error: {response.status_code}")
             return None
             
         except Exception as e:
-            print(f"❌ Spotify Fehler: {e}")
+            print(f"[!] Spotify Fehler: {e}")
             return None
     
     # ===== AUTHENTIFIZIERUNG =====
     
     def get_auth_url(self) -> str:
-        """Generiert Auth-URL für Benutzer"""
+        """Generiert Auth-URL fuer Benutzer"""
         params = {
             "client_id": self.client_id,
             "response_type": "code",
@@ -131,16 +132,16 @@ class SpotifyController:
     def start_auth(self) -> str:
         """Startet Auth-Prozess im Browser"""
         if not self.client_id:
-            return "❌ Spotify Client ID nicht konfiguriert"
+            return "[!] Spotify Client ID nicht konfiguriert"
         
         url = self.get_auth_url()
         webbrowser.open(url)
-        return f"🔐 Browser geöffnet. Nach Login den Code aus der URL kopieren."
+        return f"Browser geoeffnet. Nach Login den Code aus der URL kopieren."
     
     def complete_auth(self, auth_code: str) -> str:
-        """Schließt Auth mit Code ab"""
+        """Schliesst Auth mit Code ab"""
         if not self.client_id or not self.client_secret:
-            return "❌ Spotify nicht konfiguriert"
+            return "[!] Spotify nicht konfiguriert"
         
         # Token holen
         auth_header = base64.b64encode(
@@ -168,12 +169,12 @@ class SpotifyController:
                 self.refresh_token = data.get("refresh_token")
                 self.token_expires = datetime.now() + timedelta(seconds=data["expires_in"])
                 self._save_tokens()
-                return "✅ Spotify verbunden!"
+                return "[OK] Spotify verbunden!"
             else:
-                return f"❌ Auth fehlgeschlagen: {response.text}"
+                return f"[!] Auth fehlgeschlagen: {response.text}"
                 
         except Exception as e:
-            return f"❌ Fehler: {e}"
+            return f"[!] Fehler: {e}"
     
     def _refresh_access_token(self) -> bool:
         """Erneuert Access Token"""
@@ -216,52 +217,52 @@ class SpotifyController:
         """Startet Wiedergabe"""
         result = self._api_request("me/player/play", "PUT")
         if result:
-            return "▶️ Wiedergabe gestartet"
-        return "❌ Konnte nicht starten"
+            return "[>] Wiedergabe gestartet"
+        return "[!] Konnte nicht starten"
     
     def pause(self) -> str:
         """Pausiert Wiedergabe"""
         result = self._api_request("me/player/pause", "PUT")
         if result:
-            return "⏸️ Pausiert"
-        return "❌ Konnte nicht pausieren"
+            return "[||] Pausiert"
+        return "[!] Konnte nicht pausieren"
     
     def next_track(self) -> str:
-        """Nächster Song"""
+        """Naechster Song"""
         result = self._api_request("me/player/next", "POST")
         if result:
-            return "⏭️ Nächster Song"
-        return "❌ Fehler"
+            return "[>>] Naechster Song"
+        return "[!] Fehler"
     
     def previous_track(self) -> str:
         """Vorheriger Song"""
         result = self._api_request("me/player/previous", "POST")
         if result:
-            return "⏮️ Vorheriger Song"
-        return "❌ Fehler"
+            return "[<<] Vorheriger Song"
+        return "[!] Fehler"
     
     def set_volume(self, volume: int) -> str:
-        """Setzt Lautstärke (0-100)"""
+        """Setzt Lautstaerke (0-100)"""
         volume = max(0, min(100, volume))
         result = self._api_request(f"me/player/volume?volume_percent={volume}", "PUT")
         if result:
-            return f"🔊 Lautstärke: {volume}%"
-        return "❌ Fehler"
+            return f"[OK] Lautstaerke: {volume}%"
+        return "[!] Fehler"
     
     def shuffle(self, state: bool = True) -> str:
         """Shuffle an/aus"""
         result = self._api_request(f"me/player/shuffle?state={str(state).lower()}", "PUT")
         if result:
-            return f"🔀 Shuffle {'an' if state else 'aus'}"
-        return "❌ Fehler"
+            return f"[OK] Shuffle {'an' if state else 'aus'}"
+        return "[!] Fehler"
     
     def repeat(self, state: str = "track") -> str:
         """Repeat mode: track, context, off"""
         result = self._api_request(f"me/player/repeat?state={state}", "PUT")
         if result:
-            modes = {"track": "🔂 Song wiederholen", "context": "🔁 Playlist wiederholen", "off": "➡️ Kein Repeat"}
-            return modes.get(state, "✅")
-        return "❌ Fehler"
+            modes = {"track": "Song wiederholen", "context": "Playlist wiederholen", "off": "Kein Repeat"}
+            return f"[OK] {modes.get(state, '')}"
+        return "[!] Fehler"
     
     # ===== SUCHE & ABSPIELEN =====
     
@@ -306,40 +307,40 @@ class SpotifyController:
         """Sucht und spielt einen Song"""
         tracks = self.search(query, "track", 1)
         if not tracks:
-            return f"❌ Nichts gefunden für '{query}'"
+            return f"[!] Nichts gefunden fuer '{query}'"
         
         track = tracks[0]
         result = self._api_request("me/player/play", "PUT", {"uris": [track["uri"]]})
         
         if result:
-            return f"🎵 Spiele: {track['name']} von {track['artist']}"
-        return "❌ Konnte nicht abspielen"
+            return f"[>] Spiele: {track['name']} von {track['artist']}"
+        return "[!] Konnte nicht abspielen"
     
     def play_artist(self, query: str) -> str:
-        """Spielt Top-Songs eines Künstlers"""
+        """Spielt Top-Songs eines Kuenstlers"""
         artists = self.search(query, "artist", 1)
         if not artists:
-            return f"❌ Künstler '{query}' nicht gefunden"
+            return f"[!] Kuenstler '{query}' nicht gefunden"
         
         artist = artists[0]
         result = self._api_request("me/player/play", "PUT", {"context_uri": f"spotify:artist:{artist['id']}"})
         
         if result:
-            return f"🎤 Spiele Musik von: {artist['name']}"
-        return "❌ Konnte nicht abspielen"
+            return f"[>] Spiele Musik von: {artist['name']}"
+        return "[!] Konnte nicht abspielen"
     
     def play_playlist(self, query: str) -> str:
         """Sucht und spielt eine Playlist"""
         playlists = self.search(query, "playlist", 1)
         if not playlists:
-            return f"❌ Playlist '{query}' nicht gefunden"
+            return f"[!] Playlist '{query}' nicht gefunden"
         
         playlist = playlists[0]
         result = self._api_request("me/player/play", "PUT", {"context_uri": playlist["uri"]})
         
         if result:
-            return f"📋 Spiele Playlist: {playlist['name']}"
-        return "❌ Konnte nicht abspielen"
+            return f"[>] Spiele Playlist: {playlist['name']}"
+        return "[!] Konnte nicht abspielen"
     
     # ===== INFO =====
     
@@ -360,22 +361,22 @@ class SpotifyController:
         }
     
     def get_current_info(self) -> str:
-        """Formatierte Info über aktuellen Song"""
+        """Formatierte Info ueber aktuellen Song"""
         info = self.now_playing()
         
         if not info.get("playing"):
-            return "⏸️ Nichts wird abgespielt"
+            return "[||] Nichts wird abgespielt"
         
         progress = info["progress_ms"] // 1000
         duration = info["duration_ms"] // 1000
         
         return f"""
-🎵 JETZT LÄUFT
+JETZT LAEUFT
 {'='*30}
-🎤 {info['artist']}
-📀 {info['name']}
-💿 {info['album']}
-⏱️ {progress//60}:{progress%60:02d} / {duration//60}:{duration%60:02d}
+Kuenstler: {info['artist']}
+Song: {info['name']}
+Album: {info['album']}
+Zeit: {progress//60}:{progress%60:02d} / {duration//60}:{duration%60:02d}
 """
     
     def get_my_playlists(self, limit: int = 20) -> List[dict]:
@@ -426,7 +427,7 @@ def get_spotify() -> SpotifyController:
     return _spotify
 
 
-# Convenience Funktionen für ULTRON
+# Convenience Funktionen fuer ULTRON - ASCII kompatible Namen
 def musik_play() -> str:
     return get_spotify().play()
 
@@ -436,7 +437,7 @@ def musik_pause() -> str:
 def musik_weiter() -> str:
     return get_spotify().next_track()
 
-def musik_zurück() -> str:
+def musik_zurueck() -> str:
     return get_spotify().previous_track()
 
 def musik_lauter() -> str:
@@ -448,13 +449,13 @@ def musik_leiser() -> str:
 def spiele_lied(name: str) -> str:
     return get_spotify().play_track(name)
 
-def spiele_künstler(name: str) -> str:
+def spiele_kuenstler(name: str) -> str:
     return get_spotify().play_artist(name)
 
 def spiele_playlist(name: str) -> str:
     return get_spotify().play_playlist(name)
 
-def was_läuft() -> str:
+def was_laeuft() -> str:
     return get_spotify().get_current_info()
 
 def meine_playlists() -> str:
@@ -462,7 +463,7 @@ def meine_playlists() -> str:
     if not playlists:
         return "Keine Playlists gefunden"
     
-    result = "📋 Deine Playlists:\n"
+    result = "Deine Playlists:\n"
     for p in playlists:
-        result += f"  • {p['name']} ({p['tracks']} Songs)\n"
+        result += f"  - {p['name']} ({p['tracks']} Songs)\n"
     return result
