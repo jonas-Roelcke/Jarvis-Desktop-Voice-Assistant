@@ -174,7 +174,7 @@ class Translator:
     
     # ===== HAUPT-FUNKTION =====
     
-    def translate(self, text: str, target: str, source: str = None) -> dict:
+    def translate_text(self, text: str, target: str, source: str = None) -> dict:
         """
         Uebersetzt Text
         
@@ -233,9 +233,9 @@ class Translator:
         
         return result
     
-    def translate_text(self, text: str, target: str) -> str:
+    def translate_simple(self, text: str, target: str) -> str:
         """Einfache Uebersetzung, gibt nur Text zurueck"""
-        result = self.translate(text, target)
+        result = self.translate_text(text, target)
         
         if "error" in result:
             return f"[!] {result['error']}"
@@ -244,7 +244,7 @@ class Translator:
     
     def translate_formatted(self, text: str, target: str) -> str:
         """Formatierte Uebersetzung mit Details"""
-        result = self.translate(text, target)
+        result = self.translate_text(text, target)
         
         if "error" in result:
             return f"[!] {result['error']}"
@@ -319,7 +319,7 @@ Original: {text}
 
 """
         for lang in targets:
-            translation = self.translate_text(text, lang)
+            translation = self.translate_simple(text, lang)
             lang_name = self.language_names.get(lang, lang)
             result += f"-> {lang_name}: {translation}\n"
         
@@ -336,32 +336,44 @@ def get_translator() -> Translator:
     return _translator
 
 
-# Convenience Funktionen fuer ULTRON - ASCII kompatible Namen
-def uebersetze(text: str, sprache: str) -> str:
-    return get_translator().translate_formatted(text, sprache)
+# ===== ENGLISH FUNCTION NAMES (Windows compatible) =====
 
-def uebersetze_kurz(text: str, sprache: str) -> str:
-    return get_translator().translate_text(text, sprache)
+def translate(text: str, language: str) -> str:
+    return get_translator().translate_formatted(text, language)
 
-def welche_sprache(text: str) -> str:
+def translate_short(text: str, language: str) -> str:
+    return get_translator().translate_simple(text, language)
+
+def detect_lang(text: str) -> str:
     return get_translator().detect_language(text)
 
-def schnell_uebersetzen(text: str) -> str:
+def quick_translate(text: str) -> str:
     return get_translator().quick_translations(text)
 
-def sprachen_liste() -> str:
+def list_all_languages() -> str:
     return get_translator().list_languages()
 
+def to_english(text: str) -> str:
+    return get_translator().translate_simple(text, "en")
 
-# Spezielle Funktionen fuer haeufige Uebersetzungen
-def auf_englisch(text: str) -> str:
-    return get_translator().translate_text(text, "en")
+def to_german(text: str) -> str:
+    return get_translator().translate_simple(text, "de")
 
-def auf_deutsch(text: str) -> str:
-    return get_translator().translate_text(text, "de")
+def to_french(text: str) -> str:
+    return get_translator().translate_simple(text, "fr")
 
-def auf_franzoesisch(text: str) -> str:
-    return get_translator().translate_text(text, "fr")
+def to_spanish(text: str) -> str:
+    return get_translator().translate_simple(text, "es")
 
-def auf_spanisch(text: str) -> str:
-    return get_translator().translate_text(text, "es")
+
+# ===== GERMAN ALIASES (backwards compatible) =====
+
+uebersetze = translate
+uebersetze_kurz = translate_short
+welche_sprache = detect_lang
+schnell_uebersetzen = quick_translate
+sprachen_liste = list_all_languages
+auf_englisch = to_english
+auf_deutsch = to_german
+auf_franzoesisch = to_french
+auf_spanisch = to_spanish
