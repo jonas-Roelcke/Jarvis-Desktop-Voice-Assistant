@@ -162,7 +162,7 @@ class ReminderManager:
             return target
         
         # Exakte Zeit "14:30" oder "14.30"
-        match = re.search(r"^(\d{1,2})[:\.](\d{2})$", time_str)
+        match = re.search(r"^(\d{1,2})[:.](\d{2})$", time_str)
         if match:
             hour = int(match.group(1))
             minute = int(match.group(2))
@@ -429,27 +429,40 @@ def get_reminder_manager(speak_func=None) -> ReminderManager:
     return _reminder_manager
 
 
-# Convenience Funktionen
-def erinnere_mich(nachricht: str, zeit: str) -> str:
-    return get_reminder_manager().add_reminder(nachricht, zeit)
+# ===== ENGLISH FUNCTION NAMES (Windows compatible) =====
 
-def timer(dauer: str, name: str = "Timer") -> str:
-    return get_reminder_manager().set_timer(dauer, name)
+def remind_me(message: str, when: str) -> str:
+    return get_reminder_manager().add_reminder(message, when)
 
-def alarm(zeit: str, name: str = "Alarm") -> str:
-    return get_reminder_manager().set_alarm(zeit, name)
+def create_timer(duration: str, name: str = "Timer") -> str:
+    return get_reminder_manager().set_timer(duration, name)
 
-def pomodoro(arbeit: int = 25, pause: int = 5) -> str:
-    return get_reminder_manager().start_pomodoro(arbeit, pause)
+def create_alarm(time_str: str, name: str = "Alarm") -> str:
+    return get_reminder_manager().set_alarm(time_str, name)
 
-def zeige_erinnerungen() -> str:
+def run_pomodoro(work: int = 25, rest: int = 5) -> str:
+    return get_reminder_manager().start_pomodoro(work, rest)
+
+def show_reminders() -> str:
     return get_reminder_manager().list_reminders()
 
-def zeige_timer() -> str:
+def show_timers() -> str:
     return get_reminder_manager().list_timers()
 
-def stopp_timer() -> str:
+def stop_timer() -> str:
     return get_reminder_manager().cancel_timer()
 
-def stopp_alarm() -> str:
+def stop_alarm() -> str:
     return get_reminder_manager().cancel_alarm()
+
+
+# ===== GERMAN ALIASES (backwards compatible) =====
+
+erinnere_mich = remind_me
+timer = create_timer
+alarm = create_alarm
+pomodoro = run_pomodoro
+zeige_erinnerungen = show_reminders
+zeige_timer = show_timers
+stopp_timer = stop_timer
+stopp_alarm = stop_alarm
