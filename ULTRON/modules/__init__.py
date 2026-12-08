@@ -1,6 +1,7 @@
+# -*- coding: utf-8 -*-
 """
 ULTRON Modules Package
-Erweiterbare Module für zusätzliche Funktionalität
+Erweiterbare Module fuer zusaetzliche Funktionalitaet
 """
 
 from .osint import OSINTModule, CompanyResearch
