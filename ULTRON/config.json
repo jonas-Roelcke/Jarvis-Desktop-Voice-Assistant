@@ -1,29 +1,73 @@
 {
     "assistant": {
         "name": "ULTRON",
+        "version": "2.0",
         "language": "de-DE",
         "voice_rate": 171,
         "voice_volume": 1.0,
         "wake_word": "ultron",
         "use_wake_word": false
     },
+    
+    "api_keys": {
+        "_comment": "Trage hier deine API Keys ein ODER setze Umgebungsvariablen",
+        "anthropic": "",
+        "openai": "",
+        "perplexity": "",
+        "alpha_vantage": ""
+    },
+    
+    "llm": {
+        "default_provider": "claude",
+        "claude_model": "claude-sonnet-4-20250514",
+        "gpt_model": "gpt-4o",
+        "ollama_model": "llama3",
+        "ollama_url": "http://localhost:11434",
+        "max_tokens": 1024,
+        "temperature": 0.7
+    },
+    
+    "calendar": {
+        "enabled": true,
+        "default_duration_minutes": 60,
+        "timezone": "Europe/Berlin",
+        "reminder_minutes": 15
+    },
+    
+    "notes": {
+        "enabled": true,
+        "default_tags": [],
+        "auto_backup": true
+    },
+    
+    "finance": {
+        "enabled": true,
+        "default_currency": "EUR",
+        "watchlist_refresh_minutes": 5
+    },
+    
     "features": {
         "notifications_enabled": true,
         "sounds_enabled": true,
-        "weather_api_key": "",
-        "news_sources": ["tagesschau"]
+        "news_sources": ["tagesschau", "heise"]
     },
+    
     "paths": {
         "sounds": "./sounds",
+        "data": "./data",
         "logs": "./logs"
     },
+    
     "apps": {
         "browser": "chrome",
-        "whatsapp": null
+        "editor": "notepad",
+        "terminal": "cmd"
     },
+    
     "advanced": {
         "microphone_timeout": 5,
         "phrase_time_limit": 10,
-        "ambient_duration": 0.5
+        "ambient_duration": 0.5,
+        "debug_mode": false
     }
 }
