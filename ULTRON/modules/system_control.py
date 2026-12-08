@@ -1,7 +1,8 @@
+# -*- coding: utf-8 -*-
 """
 ULTRON System Control
 =====================
-Vollständige Systemsteuerung - Apps, Prozesse, Hardware
+Vollstaendige Systemsteuerung - Apps, Prozesse, Hardware
 """
 
 import os
@@ -14,7 +15,7 @@ from typing import List, Dict, Optional
 from datetime import datetime
 
 class SystemController:
-    """Systemsteuerung für ULTRON"""
+    """Systemsteuerung fuer ULTRON"""
     
     def __init__(self):
         self.os_type = platform.system()  # Windows, Linux, Darwin (Mac)
@@ -22,7 +23,7 @@ class SystemController:
         self.is_linux = self.os_type == "Linux"
         self.is_mac = self.os_type == "Darwin"
         
-        # Häufig genutzte Apps (Windows-Pfade)
+        # Haeufig genutzte Apps (Windows-Pfade)
         self.apps = {
             # Browser
             "chrome": r"C:\Program Files\Google\Chrome\Application\chrome.exe",
@@ -40,6 +41,7 @@ class SystemController:
             
             # Entwicklung
             "vscode": os.path.expandvars(r"%LOCALAPPDATA%\Programs\Microsoft VS Code\Code.exe"),
+            "code": os.path.expandvars(r"%LOCALAPPDATA%\Programs\Microsoft VS Code\Code.exe"),
             "visual studio": r"C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\devenv.exe",
             "sublime": r"C:\Program Files\Sublime Text\sublime_text.exe",
             "pycharm": os.path.expandvars(r"%LOCALAPPDATA%\JetBrains\PyCharm Community Edition\bin\pycharm64.exe"),
@@ -71,29 +73,33 @@ class SystemController:
             "notepad": "notepad",
             "notepad++": r"C:\Program Files\Notepad++\notepad++.exe",
             "rechner": "calc",
+            "calculator": "calc",
             "taschenrechner": "calc",
             "explorer": "explorer",
             "datei explorer": "explorer",
             "einstellungen": "ms-settings:",
+            "settings": "ms-settings:",
             "task manager": "taskmgr",
             "paint": "mspaint",
             "snipping tool": "snippingtool",
             
             # System
             "systemsteuerung": "control",
-            "gerätemanager": "devmgmt.msc",
+            "control panel": "control",
+            "geraetemanager": "devmgmt.msc",
+            "device manager": "devmgmt.msc",
             "disk management": "diskmgmt.msc",
             "registry": "regedit",
         }
         
-        # Dynamisch Benutzer-Pfad einfügen
+        # Dynamisch Benutzer-Pfad einfuegen
         self.username = os.getenv("USERNAME") or os.getenv("USER") or "User"
         self.home = os.path.expanduser("~")
     
     # ===== APP STEUERUNG =====
     
     def open_app(self, app_name: str) -> str:
-        """Öffnet eine Anwendung"""
+        """Oeffnet eine Anwendung"""
         app_name = app_name.lower().strip()
         
         # Direkter Match
@@ -112,9 +118,9 @@ class SystemController:
                 os.startfile(app_name)
             else:
                 subprocess.Popen([app_name])
-            return f"✅ {app_name} wird gestartet..."
+            return f"[OK] {app_name} wird gestartet..."
         except:
-            return f"❌ App '{app_name}' nicht gefunden"
+            return f"[!] App '{app_name}' nicht gefunden"
     
     def _launch(self, path: str, name: str) -> str:
         """Startet eine App mit Pfad"""
@@ -132,12 +138,12 @@ class SystemController:
             else:
                 subprocess.Popen([path], shell=True)
             
-            return f"✅ {name.title()} wird gestartet..."
+            return f"[OK] {name.title()} wird gestartet..."
         except Exception as e:
-            return f"❌ Konnte {name} nicht starten: {e}"
+            return f"[!] Konnte {name} nicht starten: {e}"
     
     def close_app(self, app_name: str) -> str:
-        """Schließt eine Anwendung"""
+        """Schliesst eine Anwendung"""
         app_name = app_name.lower().strip()
         
         # Finde Prozess-Namen
@@ -148,6 +154,7 @@ class SystemController:
             "discord": "Discord.exe",
             "spotify": "Spotify.exe",
             "vscode": "Code.exe",
+            "code": "Code.exe",
             "visual studio": "devenv.exe",
             "word": "WINWORD.EXE",
             "excel": "EXCEL.EXE",
@@ -170,8 +177,8 @@ class SystemController:
                     pass
         
         if killed:
-            return f"✅ {app_name.title()} geschlossen"
-        return f"❌ {app_name.title()} läuft nicht"
+            return f"[OK] {app_name.title()} geschlossen"
+        return f"[--] {app_name.title()} laeuft nicht"
     
     def list_running_apps(self) -> List[str]:
         """Listet laufende Apps"""
@@ -227,42 +234,42 @@ class SystemController:
         info = self.get_system_info()
         
         text = f"""
-💻 SYSTEM STATUS
+SYSTEM STATUS
 {'='*40}
 
-🖥️ {info['os']} ({info['hostname']})
+System: {info['os']} ({info['hostname']})
 
-🔲 CPU:
-   • Auslastung: {info['cpu']['usage']}%
-   • Kerne: {info['cpu']['cores']}
-   • Frequenz: {info['cpu']['freq']:.0f} MHz
+CPU:
+   - Auslastung: {info['cpu']['usage']}%
+   - Kerne: {info['cpu']['cores']}
+   - Frequenz: {info['cpu']['freq']:.0f} MHz
 
-🧠 RAM:
-   • Verwendet: {info['memory']['used_gb']} / {info['memory']['total_gb']} GB
-   • Auslastung: {info['memory']['percent']}%
+RAM:
+   - Verwendet: {info['memory']['used_gb']} / {info['memory']['total_gb']} GB
+   - Auslastung: {info['memory']['percent']}%
 
-💾 Festplatte:
-   • Verwendet: {info['disk']['used_gb']} / {info['disk']['total_gb']} GB
-   • Auslastung: {info['disk']['percent']}%
+Festplatte:
+   - Verwendet: {info['disk']['used_gb']} / {info['disk']['total_gb']} GB
+   - Auslastung: {info['disk']['percent']}%
 """
         
         if info['battery']:
             bat = info['battery']
-            status = "🔌 Am Netz" if bat['plugged'] else "🔋 Batterie"
-            time_str = f" ({bat['time_left']} Min übrig)" if bat['time_left'] else ""
-            text += f"\n🔋 Akku: {bat['percent']}% {status}{time_str}\n"
+            status = "Am Netz" if bat['plugged'] else "Batterie"
+            time_str = f" ({bat['time_left']} Min uebrig)" if bat['time_left'] else ""
+            text += f"\nAkku: {bat['percent']}% {status}{time_str}\n"
         
         return text
     
     # ===== SYSTEM-BEFEHLE =====
     
     def shutdown(self, delay: int = 60) -> str:
-        """Fährt Computer herunter"""
+        """Faehrt Computer herunter"""
         if self.is_windows:
             os.system(f"shutdown /s /t {delay}")
         else:
             os.system(f"shutdown -h +{delay//60}")
-        return f"⚠️ Computer wird in {delay} Sekunden heruntergefahren"
+        return f"[!] Computer wird in {delay} Sekunden heruntergefahren"
     
     def restart(self, delay: int = 60) -> str:
         """Startet Computer neu"""
@@ -270,7 +277,7 @@ class SystemController:
             os.system(f"shutdown /r /t {delay}")
         else:
             os.system(f"shutdown -r +{delay//60}")
-        return f"⚠️ Computer wird in {delay} Sekunden neugestartet"
+        return f"[!] Computer wird in {delay} Sekunden neugestartet"
     
     def cancel_shutdown(self) -> str:
         """Bricht Shutdown ab"""
@@ -278,7 +285,7 @@ class SystemController:
             os.system("shutdown /a")
         else:
             os.system("shutdown -c")
-        return "✅ Shutdown abgebrochen"
+        return "[OK] Shutdown abgebrochen"
     
     def sleep(self) -> str:
         """Versetzt Computer in Ruhezustand"""
@@ -288,7 +295,7 @@ class SystemController:
             os.system("pmset sleepnow")
         else:
             os.system("systemctl suspend")
-        return "😴 Computer schläft..."
+        return "[OK] Computer schlaeft..."
     
     def lock(self) -> str:
         """Sperrt Bildschirm"""
@@ -298,12 +305,12 @@ class SystemController:
             os.system("pmset displaysleepnow")
         else:
             os.system("xdg-screensaver lock")
-        return "🔒 Bildschirm gesperrt"
+        return "[OK] Bildschirm gesperrt"
     
-    # ===== LAUTSTÄRKE & DISPLAY =====
+    # ===== LAUTSTAERKE & DISPLAY =====
     
     def set_volume(self, level: int) -> str:
-        """Setzt Systemlautstärke (0-100)"""
+        """Setzt Systemlautstaerke (0-100)"""
         level = max(0, min(100, level))
         
         if self.is_windows:
@@ -316,14 +323,14 @@ class SystemController:
                 interface = devices.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
                 volume = cast(interface, POINTER(IAudioEndpointVolume))
                 volume.SetMasterVolumeLevelScalar(level / 100, None)
-                return f"🔊 Lautstärke: {level}%"
+                return f"[OK] Lautstaerke: {level}%"
             except:
                 # Fallback: nircmd
                 os.system(f"nircmd.exe setsysvolume {int(level * 655.35)}")
-                return f"🔊 Lautstärke: {level}%"
+                return f"[OK] Lautstaerke: {level}%"
         else:
             os.system(f"amixer -D pulse sset Master {level}%")
-            return f"🔊 Lautstärke: {level}%"
+            return f"[OK] Lautstaerke: {level}%"
     
     def mute(self) -> str:
         """Stummschalten"""
@@ -339,7 +346,7 @@ class SystemController:
                 volume.SetMute(1, None)
             except:
                 os.system("nircmd.exe mutesysvolume 1")
-        return "🔇 Stummgeschaltet"
+        return "[OK] Stummgeschaltet"
     
     def unmute(self) -> str:
         """Stummschaltung aufheben"""
@@ -355,7 +362,7 @@ class SystemController:
                 volume.SetMute(0, None)
             except:
                 os.system("nircmd.exe mutesysvolume 0")
-        return "🔊 Laut"
+        return "[OK] Laut"
     
     def set_brightness(self, level: int) -> str:
         """Setzt Bildschirmhelligkeit (0-100)"""
@@ -364,25 +371,28 @@ class SystemController:
         try:
             import screen_brightness_control as sbc
             sbc.set_brightness(level)
-            return f"☀️ Helligkeit: {level}%"
+            return f"[OK] Helligkeit: {level}%"
         except:
             if self.is_windows:
                 # PowerShell Fallback
                 ps_cmd = f'(Get-WmiObject -Namespace root/WMI -Class WmiMonitorBrightnessMethods).WmiSetBrightness(1,{level})'
                 subprocess.run(["powershell", "-Command", ps_cmd], capture_output=True)
-            return f"☀️ Helligkeit: {level}%"
+            return f"[OK] Helligkeit: {level}%"
     
     # ===== DATEIEN & ORDNER =====
     
     def open_folder(self, path: str) -> str:
-        """Öffnet Ordner im Explorer"""
+        """Oeffnet Ordner im Explorer"""
         # Pfad-Aliase
         aliases = {
             "downloads": os.path.join(self.home, "Downloads"),
             "dokumente": os.path.join(self.home, "Documents"),
+            "documents": os.path.join(self.home, "Documents"),
             "desktop": os.path.join(self.home, "Desktop"),
             "bilder": os.path.join(self.home, "Pictures"),
+            "pictures": os.path.join(self.home, "Pictures"),
             "musik": os.path.join(self.home, "Music"),
+            "music": os.path.join(self.home, "Music"),
             "videos": os.path.join(self.home, "Videos"),
         }
         
@@ -395,18 +405,18 @@ class SystemController:
                 subprocess.run(["open", actual_path])
             else:
                 subprocess.run(["xdg-open", actual_path])
-            return f"📂 {actual_path} geöffnet"
-        return f"❌ Ordner nicht gefunden: {path}"
+            return f"[OK] {actual_path} geoeffnet"
+        return f"[!] Ordner nicht gefunden: {path}"
     
     def empty_trash(self) -> str:
         """Leert Papierkorb"""
         if self.is_windows:
-            os.system("PowerShell.exe -Command \"Clear-RecycleBin -Force\"")
+            os.system('PowerShell.exe -Command "Clear-RecycleBin -Force"')
         elif self.is_mac:
             os.system("rm -rf ~/.Trash/*")
         else:
             os.system("rm -rf ~/.local/share/Trash/*")
-        return "🗑️ Papierkorb geleert"
+        return "[OK] Papierkorb geleert"
 
 
 # Globale Instanz
@@ -419,11 +429,11 @@ def get_system() -> SystemController:
     return _system
 
 
-# Convenience Funktionen
-def öffne(app: str) -> str:
+# Convenience Funktionen - ASCII kompatible Namen
+def oeffne(app: str) -> str:
     return get_system().open_app(app)
 
-def schließe(app: str) -> str:
+def schliesse(app: str) -> str:
     return get_system().close_app(app)
 
 def system_status() -> str:
@@ -444,7 +454,7 @@ def sperren() -> str:
 def ruhezustand() -> str:
     return get_system().sleep()
 
-def lautstärke(level: int) -> str:
+def lautstaerke(level: int) -> str:
     return get_system().set_volume(level)
 
 def stumm() -> str:
