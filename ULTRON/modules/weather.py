@@ -320,7 +320,7 @@ WETTER-VORHERSAGE FUER {city.upper()}
         else:
             return f"[OK] Nein, kein Regen in Sicht. Es ist {weather['condition']}."
     
-    def get_temperature(self, city: str = None) -> str:
+    def get_temp(self, city: str = None) -> str:
         """Gibt nur Temperatur zurueck"""
         if self.owm_api_key:
             weather = self.get_weather_owm(city)
@@ -364,18 +364,28 @@ def get_weather_service() -> WeatherService:
     return _weather
 
 
-# Convenience Funktionen fuer ULTRON
-def wetter(stadt: str = None) -> str:
-    return get_weather_service().get_current(stadt)
+# ===== ENGLISH FUNCTION NAMES (Windows compatible) =====
 
-def vorhersage(stadt: str = None, tage: int = 5) -> str:
-    return get_weather_service().get_forecast_text(stadt, tage)
+def get_weather(city: str = None) -> str:
+    return get_weather_service().get_current(city)
 
-def temperatur(stadt: str = None) -> str:
-    return get_weather_service().get_temperature(stadt)
+def get_forecast(city: str = None, days: int = 5) -> str:
+    return get_weather_service().get_forecast_text(city, days)
 
-def regenschirm(stadt: str = None) -> str:
-    return get_weather_service().should_take_umbrella(stadt)
+def get_temperature(city: str = None) -> str:
+    return get_weather_service().get_temp(city)
 
-def wetter_vergleich(stadt1: str, stadt2: str) -> str:
-    return get_weather_service().compare_weather(stadt1, stadt2)
+def need_umbrella(city: str = None) -> str:
+    return get_weather_service().should_take_umbrella(city)
+
+def compare_cities(city1: str, city2: str) -> str:
+    return get_weather_service().compare_weather(city1, city2)
+
+
+# ===== GERMAN ALIASES (backwards compatible) =====
+
+wetter = get_weather
+vorhersage = get_forecast
+temperatur = get_temperature
+regenschirm = need_umbrella
+wetter_vergleich = compare_cities
