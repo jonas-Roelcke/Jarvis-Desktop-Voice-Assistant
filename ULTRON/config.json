@@ -1,0 +1,29 @@
+{
+    "assistant": {
+        "name": "ULTRON",
+        "language": "de-DE",
+        "voice_rate": 171,
+        "voice_volume": 1.0,
+        "wake_word": "ultron",
+        "use_wake_word": false
+    },
+    "features": {
+        "notifications_enabled": true,
+        "sounds_enabled": true,
+        "weather_api_key": "",
+        "news_sources": ["tagesschau"]
+    },
+    "paths": {
+        "sounds": "./sounds",
+        "logs": "./logs"
+    },
+    "apps": {
+        "browser": "chrome",
+        "whatsapp": null
+    },
+    "advanced": {
+        "microphone_timeout": 5,
+        "phrase_time_limit": 10,
+        "ambient_duration": 0.5
+    }
+}
