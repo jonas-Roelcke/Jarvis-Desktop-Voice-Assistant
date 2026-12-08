@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 """
 ULTRON Smart Home Integration
 =============================
@@ -20,7 +21,7 @@ class SmartHomeHub:
         self.hue_bridge_ip = os.getenv("HUE_BRIDGE_IP") or self.config.get("smart_home", {}).get("hue_bridge_ip", "")
         self.hue_username = os.getenv("HUE_USERNAME") or self.config.get("smart_home", {}).get("hue_username", "")
         
-        # Geräte-Registry
+        # Geraete-Registry
         self.devices_file = "data/smart_devices.json"
         self.devices = self._load_devices()
         
@@ -36,7 +37,7 @@ class SmartHomeHub:
             "romantik": {"brightness": 100, "color_temp": 500, "on": True}
         }
         
-        # Räume
+        # Raeume
         self.rooms = self._load_rooms()
         
     def _load_config(self, path: str) -> dict:
@@ -59,12 +60,12 @@ class SmartHomeHub:
             json.dump(self.devices, f, indent=2, ensure_ascii=False)
     
     def _load_rooms(self) -> dict:
-        """Lädt Raum-Konfiguration"""
+        """Laedt Raum-Konfiguration"""
         return self.config.get("smart_home", {}).get("rooms", {
             "wohnzimmer": ["lampe1", "lampe2", "stehlampe"],
             "schlafzimmer": ["nachttisch_links", "nachttisch_rechts", "deckenlampe"],
-            "küche": ["küchenlampe", "unterbau"],
-            "büro": ["schreibtischlampe", "decke_büro"],
+            "kueche": ["kuechenlampe", "unterbau"],
+            "buero": ["schreibtischlampe", "decke_buero"],
             "bad": ["badlampe", "spiegel"]
         })
     
@@ -89,7 +90,7 @@ class SmartHomeHub:
             
             return response.json()
         except Exception as e:
-            print(f"❌ Hue API Fehler: {e}")
+            print(f"[!] Hue API Fehler: {e}")
             return None
     
     def discover_hue_bridge(self) -> str:
@@ -97,331 +98,233 @@ class SmartHomeHub:
         try:
             response = requests.get("https://discovery.meethue.com/", timeout=10)
             bridges = response.json()
-            
             if bridges:
-                self.hue_bridge_ip = bridges[0]["internalipaddress"]
-                return f"✅ Hue Bridge gefunden: {self.hue_bridge_ip}"
-            else:
-                return "❌ Keine Hue Bridge gefunden"
+                return bridges[0].get("internalipaddress", "")
         except:
-            return "❌ Suche fehlgeschlagen"
+            pass
+        return ""
     
-    def register_hue(self) -> str:
-        """Registriert ULTRON bei Hue Bridge (Button muss gedrückt sein!)"""
-        if not self.hue_bridge_ip:
-            return "❌ Keine Bridge IP. Führe erst discover_hue_bridge() aus."
-        
-        try:
-            response = requests.post(
-                f"http://{self.hue_bridge_ip}/api",
-                json={"devicetype": "ultron#assistant"},
-                timeout=10
-            )
-            result = response.json()[0]
-            
-            if "success" in result:
-                self.hue_username = result["success"]["username"]
-                return f"✅ Registriert! Username: {self.hue_username}"
-            else:
-                return "❌ Drücke den Button auf der Bridge und versuche es nochmal"
-        except Exception as e:
-            return f"❌ Fehler: {e}"
-    
-    def get_all_lights(self) -> Dict[str, dict]:
-        """Holt alle Lampen von Hue Bridge"""
+    def get_all_lights(self) -> dict:
+        """Holt alle Lichter von der Hue Bridge"""
         result = self.hue_api("lights")
-        if result:
-            # Speichere in lokaler Registry
-            for light_id, light_data in result.items():
-                self.devices["lights"][light_id] = {
-                    "name": light_data.get("name", f"Lampe {light_id}"),
-                    "type": light_data.get("type", "unknown"),
-                    "state": light_data.get("state", {})
-                }
-            self._save_devices()
-        return result or {}
+        return result if isinstance(result, dict) else {}
     
-    def light_on(self, light_id: str = None, name: str = None) -> str:
-        """Schaltet Lampe ein"""
-        lid = self._resolve_light_id(light_id, name)
-        if not lid:
-            return "❌ Lampe nicht gefunden"
+    def get_light_state(self, light_id: str) -> Optional[dict]:
+        """Holt Status eines Lichts"""
+        result = self.hue_api(f"lights/{light_id}")
+        return result if isinstance(result, dict) else None
+    
+    def set_light_state(self, light_id: str, state: dict) -> bool:
+        """Setzt Status eines Lichts"""
+        result = self.hue_api(f"lights/{light_id}/state", "PUT", state)
+        return result is not None
+    
+    def light_on(self, target: str = None) -> str:
+        """Schaltet Licht an"""
+        if not self.hue_bridge_ip:
+            return "Hue Bridge nicht konfiguriert. Bitte HUE_BRIDGE_IP setzen."
         
-        result = self.hue_api(f"lights/{lid}/state", "PUT", {"on": True})
-        if result:
-            return f"✅ Lampe {lid} eingeschaltet"
-        return "❌ Fehler beim Einschalten"
+        if target:
+            # Spezifisches Licht oder Raum
+            if target.lower() in self.rooms:
+                # Raum
+                for light in self.rooms[target.lower()]:
+                    self._set_light_by_name(light, {"on": True})
+                return f"Lichter im {target} eingeschaltet."
+            else:
+                # Einzelnes Licht
+                self._set_light_by_name(target, {"on": True})
+                return f"{target} eingeschaltet."
+        else:
+            # Alle Lichter
+            lights = self.get_all_lights()
+            for light_id in lights:
+                self.set_light_state(light_id, {"on": True})
+            return "Alle Lichter eingeschaltet."
     
-    def light_off(self, light_id: str = None, name: str = None) -> str:
-        """Schaltet Lampe aus"""
-        lid = self._resolve_light_id(light_id, name)
-        if not lid:
-            return "❌ Lampe nicht gefunden"
+    def light_off(self, target: str = None) -> str:
+        """Schaltet Licht aus"""
+        if not self.hue_bridge_ip:
+            return "Hue Bridge nicht konfiguriert."
         
-        result = self.hue_api(f"lights/{lid}/state", "PUT", {"on": False})
-        if result:
-            return f"✅ Lampe {lid} ausgeschaltet"
-        return "❌ Fehler beim Ausschalten"
+        if target:
+            if target.lower() in self.rooms:
+                for light in self.rooms[target.lower()]:
+                    self._set_light_by_name(light, {"on": False})
+                return f"Lichter im {target} ausgeschaltet."
+            else:
+                self._set_light_by_name(target, {"on": False})
+                return f"{target} ausgeschaltet."
+        else:
+            lights = self.get_all_lights()
+            for light_id in lights:
+                self.set_light_state(light_id, {"on": False})
+            return "Alle Lichter ausgeschaltet."
     
-    def set_brightness(self, brightness: int, light_id: str = None, name: str = None) -> str:
+    def _set_light_by_name(self, name: str, state: dict):
+        """Setzt Licht anhand des Namens"""
+        lights = self.get_all_lights()
+        for light_id, light_data in lights.items():
+            if light_data.get("name", "").lower() == name.lower():
+                self.set_light_state(light_id, state)
+                return
+    
+    def set_brightness(self, level: int, target: str = None) -> str:
         """Setzt Helligkeit (0-100)"""
-        lid = self._resolve_light_id(light_id, name)
-        if not lid:
-            return "❌ Lampe nicht gefunden"
+        bri = int(level * 2.54)  # 0-100 -> 0-254
         
-        # Konvertiere 0-100 zu 1-254
-        bri = max(1, min(254, int(brightness * 2.54)))
-        
-        result = self.hue_api(f"lights/{lid}/state", "PUT", {"bri": bri, "on": True})
-        if result:
-            return f"✅ Helligkeit auf {brightness}% gesetzt"
-        return "❌ Fehler"
+        if target:
+            if target.lower() in self.rooms:
+                for light in self.rooms[target.lower()]:
+                    self._set_light_by_name(light, {"bri": bri, "on": True})
+                return f"Helligkeit im {target} auf {level}% gesetzt."
+            else:
+                self._set_light_by_name(target, {"bri": bri, "on": True})
+                return f"{target} auf {level}% gesetzt."
+        else:
+            lights = self.get_all_lights()
+            for light_id in lights:
+                self.set_light_state(light_id, {"bri": bri, "on": True})
+            return f"Helligkeit auf {level}% gesetzt."
     
-    def set_color(self, color: str, light_id: str = None, name: str = None) -> str:
-        """Setzt Farbe (Name oder Hex)"""
-        lid = self._resolve_light_id(light_id, name)
-        if not lid:
-            return "❌ Lampe nicht gefunden"
-        
-        # Farb-Mapping
+    def set_color(self, color: str, target: str = None) -> str:
+        """Setzt Farbe"""
+        # Farb-Mapping (Hue-Werte: 0-65535)
         colors = {
             "rot": {"hue": 0, "sat": 254},
             "orange": {"hue": 5000, "sat": 254},
             "gelb": {"hue": 10000, "sat": 254},
-            "grün": {"hue": 25000, "sat": 254},
+            "gruen": {"hue": 25000, "sat": 254},
             "blau": {"hue": 46000, "sat": 254},
             "lila": {"hue": 50000, "sat": 254},
             "pink": {"hue": 56000, "sat": 254},
-            "weiß": {"sat": 0, "ct": 350},
-            "warmweiß": {"sat": 0, "ct": 450},
-            "kaltweiß": {"sat": 0, "ct": 200}
+            "weiss": {"sat": 0}
         }
         
-        color_data = colors.get(color.lower())
-        if not color_data:
-            return f"❌ Farbe '{color}' nicht bekannt. Verfügbar: {', '.join(colors.keys())}"
+        color_state = colors.get(color.lower(), colors["weiss"])
+        color_state["on"] = True
         
-        color_data["on"] = True
-        result = self.hue_api(f"lights/{lid}/state", "PUT", color_data)
-        if result:
-            return f"✅ Farbe auf {color} gesetzt"
-        return "❌ Fehler"
-    
-    def _resolve_light_id(self, light_id: str = None, name: str = None) -> Optional[str]:
-        """Findet Lampen-ID nach Name oder ID"""
-        if light_id:
-            return light_id
-        
-        if name:
-            # Suche in lokaler Registry
-            for lid, light in self.devices.get("lights", {}).items():
-                if name.lower() in light.get("name", "").lower():
-                    return lid
-            
-            # Suche auf Bridge
+        if target:
+            if target.lower() in self.rooms:
+                for light in self.rooms[target.lower()]:
+                    self._set_light_by_name(light, color_state)
+                return f"{target} auf {color} gesetzt."
+            else:
+                self._set_light_by_name(target, color_state)
+                return f"{target} auf {color} gesetzt."
+        else:
             lights = self.get_all_lights()
-            for lid, light in lights.items():
-                if name.lower() in light.get("name", "").lower():
-                    return lid
-        
-        return None
+            for light_id in lights:
+                self.set_light_state(light_id, color_state)
+            return f"Farbe auf {color} gesetzt."
     
-    # ===== RÄUME & SZENEN =====
-    
-    def room_on(self, room: str) -> str:
-        """Schaltet alle Lampen in einem Raum ein"""
-        if room.lower() not in self.rooms:
-            return f"❌ Raum '{room}' nicht gefunden. Verfügbar: {', '.join(self.rooms.keys())}"
-        
-        lights = self.rooms[room.lower()]
-        for light_name in lights:
-            self.light_on(name=light_name)
-        
-        return f"✅ {room} eingeschaltet"
-    
-    def room_off(self, room: str) -> str:
-        """Schaltet alle Lampen in einem Raum aus"""
-        if room.lower() not in self.rooms:
-            return f"❌ Raum '{room}' nicht gefunden"
-        
-        lights = self.rooms[room.lower()]
-        for light_name in lights:
-            self.light_off(name=light_name)
-        
-        return f"✅ {room} ausgeschaltet"
-    
-    def all_lights_off(self) -> str:
-        """Schaltet ALLE Lampen aus"""
-        lights = self.get_all_lights()
-        for lid in lights.keys():
-            self.light_off(light_id=lid)
-        return "✅ Alle Lampen ausgeschaltet"
-    
-    def all_lights_on(self) -> str:
-        """Schaltet ALLE Lampen ein"""
-        lights = self.get_all_lights()
-        for lid in lights.keys():
-            self.light_on(light_id=lid)
-        return "✅ Alle Lampen eingeschaltet"
-    
-    def set_scene(self, scene_name: str, room: str = None) -> str:
+    def scene(self, scene_name: str, target: str = None) -> str:
         """Aktiviert eine Szene"""
         if scene_name.lower() not in self.scenes:
-            return f"❌ Szene '{scene_name}' nicht gefunden. Verfügbar: {', '.join(self.scenes.keys())}"
+            available = ", ".join(self.scenes.keys())
+            return f"Szene '{scene_name}' nicht gefunden. Verfuegbar: {available}"
         
-        scene = self.scenes[scene_name.lower()]
+        scene_state = self.scenes[scene_name.lower()]
         
-        if room:
-            # Nur für einen Raum
-            if room.lower() not in self.rooms:
-                return f"❌ Raum '{room}' nicht gefunden"
-            
-            lights = self.rooms[room.lower()]
-            for light_name in lights:
-                lid = self._resolve_light_id(name=light_name)
-                if lid:
-                    self.hue_api(f"lights/{lid}/state", "PUT", scene)
-            
-            return f"✅ Szene '{scene_name}' in {room} aktiviert"
+        if target:
+            if target.lower() in self.rooms:
+                for light in self.rooms[target.lower()]:
+                    self._set_light_by_name(light, scene_state)
+                return f"Szene '{scene_name}' im {target} aktiviert."
+            else:
+                self._set_light_by_name(target, scene_state)
+                return f"Szene '{scene_name}' fuer {target} aktiviert."
         else:
-            # Für alle Lampen
-            all_lights = self.get_all_lights()
-            for lid in all_lights.keys():
-                self.hue_api(f"lights/{lid}/state", "PUT", scene)
-            
-            return f"✅ Szene '{scene_name}' aktiviert"
-    
-    def add_scene(self, name: str, settings: dict) -> str:
-        """Fügt neue Szene hinzu"""
-        self.scenes[name.lower()] = settings
-        
-        # Speichere in Config
-        if "smart_home" not in self.config:
-            self.config["smart_home"] = {}
-        if "custom_scenes" not in self.config["smart_home"]:
-            self.config["smart_home"]["custom_scenes"] = {}
-        
-        self.config["smart_home"]["custom_scenes"][name] = settings
-        
-        with open("config.json", 'w', encoding='utf-8') as f:
-            json.dump(self.config, f, indent=2, ensure_ascii=False)
-        
-        return f"✅ Szene '{name}' gespeichert"
+            lights = self.get_all_lights()
+            for light_id in lights:
+                self.set_light_state(light_id, scene_state)
+            return f"Szene '{scene_name}' aktiviert."
     
     # ===== ROUTINEN =====
     
     def good_morning(self) -> str:
-        """Morgen-Routine"""
-        results = []
+        """Morgenroutine"""
+        actions = []
         
-        # Licht an im Schlafzimmer (sanft)
-        self.set_scene("arbeit", "schlafzimmer")
-        results.append("💡 Schlafzimmer: Arbeitslicht")
+        # Lichter langsam heller
+        self.scene("arbeit")
+        actions.append("Lichter auf Arbeitsmodus gesetzt")
         
-        # Küche an
-        self.room_on("küche")
-        results.append("💡 Küche eingeschaltet")
-        
-        return "🌅 Guten Morgen Routine:\n" + "\n".join(results)
+        return f"Guten Morgen! {', '.join(actions)}."
     
     def good_night(self) -> str:
-        """Nacht-Routine"""
-        # Alles aus außer Schlafzimmer Nachtlicht
-        self.all_lights_off()
-        self.set_scene("nacht", "schlafzimmer")
+        """Nachtroutine"""
+        actions = []
         
-        return "🌙 Gute Nacht! Alle Lichter aus, Nachtlicht im Schlafzimmer."
+        # Alle Lichter aus
+        self.light_off()
+        actions.append("Alle Lichter ausgeschaltet")
+        
+        return f"Gute Nacht! {', '.join(actions)}."
     
     def leaving_home(self) -> str:
-        """Verlassen-Routine"""
-        self.all_lights_off()
-        return "👋 Alles ausgeschaltet. Bis später!"
+        """Routine beim Verlassen"""
+        self.light_off()
+        return "Auf Wiedersehen! Alle Geraete ausgeschaltet."
     
     def coming_home(self) -> str:
-        """Heimkommen-Routine"""
+        """Routine bei Ankunft"""
         hour = datetime.now().hour
-        
-        if hour < 18:
-            # Tagsüber
-            self.set_scene("arbeit", "wohnzimmer")
+        if 6 <= hour < 18:
+            self.scene("arbeit")
         else:
-            # Abends
-            self.set_scene("entspannung", "wohnzimmer")
-        
-        return "🏠 Willkommen zuhause! Wohnzimmer ist bereit."
+            self.scene("entspannung")
+        return "Willkommen zurueck! Lichter eingeschaltet."
     
     # ===== STATUS =====
     
     def get_status(self) -> str:
-        """Gibt Smart Home Status zurück"""
+        """Gibt Smart Home Status zurueck"""
+        lines = ["=== Smart Home Status ==="]
+        
         lights = self.get_all_lights()
-        
         on_count = sum(1 for l in lights.values() if l.get("state", {}).get("on", False))
-        off_count = len(lights) - on_count
+        lines.append(f"Lichter: {on_count}/{len(lights)} an")
         
-        status = f"""
-🏠 SMART HOME STATUS
-{'='*40}
-
-💡 Lampen: {len(lights)} total
-   ✅ An: {on_count}
-   ⚫ Aus: {off_count}
-
-🏠 Räume: {', '.join(self.rooms.keys())}
-🎨 Szenen: {', '.join(self.scenes.keys())}
-"""
+        for name, light_data in lights.items():
+            state = light_data.get("state", {})
+            status = "AN" if state.get("on") else "AUS"
+            brightness = state.get("bri", 0)
+            lines.append(f"  - {light_data.get('name', name)}: {status} ({int(brightness/2.54)}%)")
         
-        if lights:
-            status += "\n📋 LAMPEN DETAILS:\n"
-            for lid, light in lights.items():
-                state = "✅" if light.get("state", {}).get("on") else "⚫"
-                name = light.get("name", f"Lampe {lid}")
-                status += f"   {state} {name}\n"
-        
-        return status
+        return "\n".join(lines)
 
 
-# Globale Instanz
-_smart_home = None
+# ===== SINGLETON & HELPER =====
+
+_smart_home_instance = None
 
 def get_smart_home() -> SmartHomeHub:
-    global _smart_home
-    if _smart_home is None:
-        _smart_home = SmartHomeHub()
-    return _smart_home
+    """Holt SmartHome-Instanz (Singleton)"""
+    global _smart_home_instance
+    if _smart_home_instance is None:
+        _smart_home_instance = SmartHomeHub()
+    return _smart_home_instance
 
+# English function names (for Windows compatibility)
+def light_on(target: str = None) -> str:
+    return get_smart_home().light_on(target)
 
-# Convenience Funktionen für ULTRON
-def licht_an(name: str = None) -> str:
-    if name:
-        return get_smart_home().light_on(name=name)
-    return get_smart_home().all_lights_on()
+def light_off(target: str = None) -> str:
+    return get_smart_home().light_off(target)
 
-def licht_aus(name: str = None) -> str:
-    if name:
-        return get_smart_home().light_off(name=name)
-    return get_smart_home().all_lights_off()
+def scene(scene_name: str, target: str = None) -> str:
+    return get_smart_home().scene(scene_name, target)
 
-def helligkeit(prozent: int, name: str = None) -> str:
-    return get_smart_home().set_brightness(prozent, name=name)
-
-def farbe(farbe: str, name: str = None) -> str:
-    return get_smart_home().set_color(farbe, name=name)
-
-def szene(name: str, raum: str = None) -> str:
-    return get_smart_home().set_scene(name, raum)
-
-def raum_an(raum: str) -> str:
-    return get_smart_home().room_on(raum)
-
-def raum_aus(raum: str) -> str:
-    return get_smart_home().room_off(raum)
-
-def guten_morgen() -> str:
+def good_morning() -> str:
     return get_smart_home().good_morning()
 
-def gute_nacht() -> str:
+def good_night() -> str:
     return get_smart_home().good_night()
 
-def status() -> str:
-    return get_smart_home().get_status()
+# German aliases (for backwards compatibility)
+licht_an = light_on
+licht_aus = light_off
+szene = scene
+guten_morgen = good_morning
+gute_nacht = good_night
