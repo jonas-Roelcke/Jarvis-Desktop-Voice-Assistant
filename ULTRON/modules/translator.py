@@ -1,7 +1,8 @@
+# -*- coding: utf-8 -*-
 """
 ULTRON Translator Module
 ========================
-Übersetzungen via Google Translate & DeepL
+Uebersetzungen via Google Translate & DeepL
 """
 
 import os
@@ -11,62 +12,62 @@ from typing import Dict, Optional, List
 import re
 
 class Translator:
-    """Übersetzer für ULTRON"""
+    """Uebersetzer fuer ULTRON"""
     
     def __init__(self, config_path: str = "config.json"):
         self.config = self._load_config(config_path)
         
-        # DeepL API (optional, für bessere Qualität)
+        # DeepL API (optional, fuer bessere Qualitaet)
         self.deepl_api_key = os.getenv("DEEPL_API_KEY") or self.config.get("translator", {}).get("deepl_key", "")
         
         # Sprach-Codes
         self.languages = {
             "deutsch": "de", "german": "de", "de": "de",
             "englisch": "en", "english": "en", "en": "en",
-            "französisch": "fr", "french": "fr", "fr": "fr",
+            "franzoesisch": "fr", "french": "fr", "fr": "fr",
             "spanisch": "es", "spanish": "es", "es": "es",
             "italienisch": "it", "italian": "it", "it": "it",
             "portugiesisch": "pt", "portuguese": "pt", "pt": "pt",
-            "niederländisch": "nl", "dutch": "nl", "nl": "nl",
+            "niederlaendisch": "nl", "dutch": "nl", "nl": "nl",
             "polnisch": "pl", "polish": "pl", "pl": "pl",
             "russisch": "ru", "russian": "ru", "ru": "ru",
             "japanisch": "ja", "japanese": "ja", "ja": "ja",
             "chinesisch": "zh", "chinese": "zh", "zh": "zh",
             "koreanisch": "ko", "korean": "ko", "ko": "ko",
             "arabisch": "ar", "arabic": "ar", "ar": "ar",
-            "türkisch": "tr", "turkish": "tr", "tr": "tr",
+            "tuerkisch": "tr", "turkish": "tr", "tr": "tr",
             "schwedisch": "sv", "swedish": "sv", "sv": "sv",
-            "dänisch": "da", "danish": "da", "da": "da",
+            "daenisch": "da", "danish": "da", "da": "da",
             "norwegisch": "no", "norwegian": "no", "no": "no",
             "finnisch": "fi", "finnish": "fi", "fi": "fi",
             "griechisch": "el", "greek": "el", "el": "el",
             "tschechisch": "cs", "czech": "cs", "cs": "cs",
             "ungarisch": "hu", "hungarian": "hu", "hu": "hu",
-            "rumänisch": "ro", "romanian": "ro", "ro": "ro",
+            "rumaenisch": "ro", "romanian": "ro", "ro": "ro",
             "bulgarisch": "bg", "bulgarian": "bg", "bg": "bg",
             "ukrainisch": "uk", "ukrainian": "uk", "uk": "uk",
-            "hebräisch": "he", "hebrew": "he", "he": "he",
+            "hebraeisch": "he", "hebrew": "he", "he": "he",
             "hindi": "hi", "hi": "hi",
             "thai": "th", "th": "th",
             "vietnamesisch": "vi", "vietnamese": "vi", "vi": "vi",
             "indonesisch": "id", "indonesian": "id", "id": "id",
         }
         
-        # Sprach-Namen für Ausgabe
+        # Sprach-Namen fuer Ausgabe
         self.language_names = {
-            "de": "Deutsch", "en": "Englisch", "fr": "Französisch",
+            "de": "Deutsch", "en": "Englisch", "fr": "Franzoesisch",
             "es": "Spanisch", "it": "Italienisch", "pt": "Portugiesisch",
-            "nl": "Niederländisch", "pl": "Polnisch", "ru": "Russisch",
+            "nl": "Niederlaendisch", "pl": "Polnisch", "ru": "Russisch",
             "ja": "Japanisch", "zh": "Chinesisch", "ko": "Koreanisch",
-            "ar": "Arabisch", "tr": "Türkisch", "sv": "Schwedisch",
-            "da": "Dänisch", "no": "Norwegisch", "fi": "Finnisch",
+            "ar": "Arabisch", "tr": "Tuerkisch", "sv": "Schwedisch",
+            "da": "Daenisch", "no": "Norwegisch", "fi": "Finnisch",
             "el": "Griechisch", "cs": "Tschechisch", "hu": "Ungarisch",
-            "ro": "Rumänisch", "bg": "Bulgarisch", "uk": "Ukrainisch",
-            "he": "Hebräisch", "hi": "Hindi", "th": "Thai",
+            "ro": "Rumaenisch", "bg": "Bulgarisch", "uk": "Ukrainisch",
+            "he": "Hebraeisch", "hi": "Hindi", "th": "Thai",
             "vi": "Vietnamesisch", "id": "Indonesisch",
         }
         
-        # Cache für Übersetzungen
+        # Cache fuer Uebersetzungen
         self.cache = {}
         self.cache_file = "data/translation_cache.json"
         self._load_cache()
@@ -79,7 +80,7 @@ class Translator:
             return {}
     
     def _load_cache(self):
-        """Lädt Übersetzungs-Cache"""
+        """Laedt Uebersetzungs-Cache"""
         try:
             with open(self.cache_file, 'r', encoding='utf-8') as f:
                 self.cache = json.load(f)
@@ -89,7 +90,7 @@ class Translator:
     def _save_cache(self):
         """Speichert Cache"""
         os.makedirs("data", exist_ok=True)
-        # Begrenze Cache-Größe
+        # Begrenze Cache-Groesse
         if len(self.cache) > 1000:
             # Behalte nur die letzten 500
             keys = list(self.cache.keys())[-500:]
@@ -109,12 +110,12 @@ class Translator:
     # ===== DEEPL API =====
     
     def translate_deepl(self, text: str, target_lang: str, source_lang: str = None) -> Optional[str]:
-        """Übersetzt via DeepL API"""
+        """Uebersetzt via DeepL API"""
         if not self.deepl_api_key:
             return None
         
         try:
-            # DeepL verwendet Großbuchstaben und teilweise andere Codes
+            # DeepL verwendet Grossbuchstaben und teilweise andere Codes
             deepl_codes = {
                 "en": "EN-GB", "de": "DE", "fr": "FR", "es": "ES",
                 "it": "IT", "pt": "PT-PT", "nl": "NL", "pl": "PL",
@@ -146,7 +147,7 @@ class Translator:
     # ===== GOOGLE TRANSLATE (KOSTENLOS) =====
     
     def translate_google(self, text: str, target_lang: str, source_lang: str = "auto") -> Optional[str]:
-        """Übersetzt via Google Translate (inoffiziell)"""
+        """Uebersetzt via Google Translate (inoffiziell)"""
         try:
             # Verwende inoffizielle API
             url = "https://translate.googleapis.com/translate_a/single"
@@ -175,10 +176,10 @@ class Translator:
     
     def translate(self, text: str, target: str, source: str = None) -> dict:
         """
-        Übersetzt Text
+        Uebersetzt Text
         
         Args:
-            text: Zu übersetzender Text
+            text: Zu uebersetzender Text
             target: Zielsprache (Name oder Code)
             source: Quellsprache (optional, wird automatisch erkannt)
         
@@ -189,7 +190,7 @@ class Translator:
         target_code = self._get_language_code(target) or target.lower()
         source_code = self._get_language_code(source) if source else "auto"
         
-        # Cache prüfen
+        # Cache pruefen
         cache_key = self._cache_key(text, source_code, target_code)
         if cache_key in self.cache:
             cached = self.cache[cache_key]
@@ -213,7 +214,7 @@ class Translator:
         
         if not translation:
             return {
-                "error": "Übersetzung fehlgeschlagen",
+                "error": "Uebersetzung fehlgeschlagen",
                 "original": text
             }
         
@@ -233,32 +234,32 @@ class Translator:
         return result
     
     def translate_text(self, text: str, target: str) -> str:
-        """Einfache Übersetzung, gibt nur Text zurück"""
+        """Einfache Uebersetzung, gibt nur Text zurueck"""
         result = self.translate(text, target)
         
         if "error" in result:
-            return f"❌ {result['error']}"
+            return f"[!] {result['error']}"
         
         return result["translation"]
     
     def translate_formatted(self, text: str, target: str) -> str:
-        """Formatierte Übersetzung mit Details"""
+        """Formatierte Uebersetzung mit Details"""
         result = self.translate(text, target)
         
         if "error" in result:
-            return f"❌ {result['error']}"
+            return f"[!] {result['error']}"
         
         return f"""
-🌍 ÜBERSETZUNG
+UEBERSETZUNG
 {'='*40}
 
-📝 Original ({result['source_lang']}):
+Original ({result['source_lang']}):
    {result['original']}
 
-🔄 Übersetzt ({result['target_lang']}):
+Uebersetzt ({result['target_lang']}):
    {result['translation']}
 
-ℹ️ via {result['service']} {'(Cache)' if result.get('from_cache') else ''}
+via {result['service']} {'(Cache)' if result.get('from_cache') else ''}
 """
     
     def detect_language(self, text: str) -> str:
@@ -279,15 +280,15 @@ class Translator:
             if result and len(result) > 2:
                 detected = result[2]
                 lang_name = self.language_names.get(detected, detected)
-                return f"🔍 Erkannte Sprache: {lang_name} ({detected})"
+                return f"Erkannte Sprache: {lang_name} ({detected})"
                 
         except:
             pass
         
-        return "🤷 Sprache konnte nicht erkannt werden"
+        return "Sprache konnte nicht erkannt werden"
     
     def list_languages(self) -> str:
-        """Listet verfügbare Sprachen"""
+        """Listet verfuegbare Sprachen"""
         # Gruppiere nach Anfangsbuchstabe
         by_letter = {}
         for name in sorted(set(self.language_names.values())):
@@ -297,7 +298,7 @@ class Translator:
             by_letter[letter].append(name)
         
         text = """
-🌍 VERFÜGBARE SPRACHEN
+VERFUEGBARE SPRACHEN
 {'='*40}
 
 """
@@ -307,20 +308,20 @@ class Translator:
         return text
     
     def quick_translations(self, text: str) -> str:
-        """Schnell-Übersetzung in mehrere Sprachen"""
+        """Schnell-Uebersetzung in mehrere Sprachen"""
         targets = ["en", "fr", "es", "it"]
         
         result = f"""
-🌍 SCHNELL-ÜBERSETZUNG
+SCHNELL-UEBERSETZUNG
 {'='*40}
 
-📝 Original: {text}
+Original: {text}
 
 """
         for lang in targets:
             translation = self.translate_text(text, lang)
             lang_name = self.language_names.get(lang, lang)
-            result += f"🔹 {lang_name}: {translation}\n"
+            result += f"-> {lang_name}: {translation}\n"
         
         return result
 
@@ -335,31 +336,31 @@ def get_translator() -> Translator:
     return _translator
 
 
-# Convenience Funktionen für ULTRON
-def übersetze(text: str, sprache: str) -> str:
+# Convenience Funktionen fuer ULTRON - ASCII kompatible Namen
+def uebersetze(text: str, sprache: str) -> str:
     return get_translator().translate_formatted(text, sprache)
 
-def übersetze_kurz(text: str, sprache: str) -> str:
+def uebersetze_kurz(text: str, sprache: str) -> str:
     return get_translator().translate_text(text, sprache)
 
 def welche_sprache(text: str) -> str:
     return get_translator().detect_language(text)
 
-def schnell_übersetzen(text: str) -> str:
+def schnell_uebersetzen(text: str) -> str:
     return get_translator().quick_translations(text)
 
 def sprachen_liste() -> str:
     return get_translator().list_languages()
 
 
-# Spezielle Funktionen für häufige Übersetzungen
+# Spezielle Funktionen fuer haeufige Uebersetzungen
 def auf_englisch(text: str) -> str:
     return get_translator().translate_text(text, "en")
 
 def auf_deutsch(text: str) -> str:
     return get_translator().translate_text(text, "de")
 
-def auf_französisch(text: str) -> str:
+def auf_franzoesisch(text: str) -> str:
     return get_translator().translate_text(text, "fr")
 
 def auf_spanisch(text: str) -> str:
