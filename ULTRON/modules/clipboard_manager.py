@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 """
 ULTRON Clipboard Manager
 ========================
@@ -73,7 +74,7 @@ class ClipboardManager:
             json.dump(self.snippets, f, ensure_ascii=False, indent=2)
     
     def _content_hash(self, content: str) -> str:
-        """Generiert Hash für Content (zur Duplikat-Erkennung)"""
+        """Generiert Hash fuer Content (zur Duplikat-Erkennung)"""
         return hashlib.md5(content.encode()).hexdigest()[:8]
     
     # ===== GRUNDFUNKTIONEN =====
@@ -81,50 +82,50 @@ class ClipboardManager:
     def copy(self, text: str) -> str:
         """Kopiert Text in Zwischenablage"""
         if not HAS_PYPERCLIP:
-            return "❌ pyperclip nicht installiert"
+            return "[!] pyperclip nicht installiert"
         
         try:
             pyperclip.copy(text)
             self._add_to_history(text)
             preview = text[:50] + "..." if len(text) > 50 else text
-            return f"📋 Kopiert: {preview}"
+            return f"[OK] Kopiert: {preview}"
         except Exception as e:
-            return f"❌ Fehler: {e}"
+            return f"[!] Fehler: {e}"
     
     def paste(self) -> str:
-        """Gibt Inhalt der Zwischenablage zurück"""
+        """Gibt Inhalt der Zwischenablage zurueck"""
         if not HAS_PYPERCLIP:
-            return "❌ pyperclip nicht installiert"
+            return "[!] pyperclip nicht installiert"
         
         try:
             content = pyperclip.paste()
             if content:
                 return content
-            return "📭 Zwischenablage ist leer"
+            return "[--] Zwischenablage ist leer"
         except Exception as e:
-            return f"❌ Fehler: {e}"
+            return f"[!] Fehler: {e}"
     
     def clear(self) -> str:
         """Leert Zwischenablage"""
         if not HAS_PYPERCLIP:
-            return "❌ pyperclip nicht installiert"
+            return "[!] pyperclip nicht installiert"
         
         try:
             pyperclip.copy("")
-            return "✅ Zwischenablage geleert"
+            return "[OK] Zwischenablage geleert"
         except:
-            return "❌ Fehler beim Leeren"
+            return "[!] Fehler beim Leeren"
     
     # ===== HISTORIE =====
     
     def _add_to_history(self, content: str):
-        """Fügt zur Historie hinzu"""
+        """Fuegt zur Historie hinzu"""
         if not content or len(content) > 10000:  # Ignoriere leere/riesige
             return
         
-        # Prüfe auf Duplikate
+        # Pruefe auf Duplikate
         content_hash = self._content_hash(content)
-        for item in self.history[-10:]:  # Letzte 10 prüfen
+        for item in self.history[-10:]:  # Letzte 10 pruefen
             if item.get("hash") == content_hash:
                 return  # Duplikat
         
@@ -140,12 +141,12 @@ class ClipboardManager:
     def get_history(self, count: int = 10) -> str:
         """Zeigt Clipboard-Historie"""
         if not self.history:
-            return "📭 Keine Clipboard-Historie"
+            return "[--] Keine Clipboard-Historie"
         
         recent = list(reversed(self.history[-count:]))
         
         text = f"""
-📋 CLIPBOARD HISTORIE (letzte {len(recent)})
+CLIPBOARD HISTORIE (letzte {len(recent)})
 {'='*40}
 """
         
@@ -163,27 +164,27 @@ class ClipboardManager:
     def get_history_item(self, index: int) -> str:
         """Holt Item aus Historie (1-basiert, neueste zuerst)"""
         if not self.history:
-            return "📭 Keine Historie"
+            return "[--] Keine Historie"
         
         recent = list(reversed(self.history))
         
         if index < 1 or index > len(recent):
-            return f"❌ Index muss zwischen 1 und {len(recent)} sein"
+            return f"[!] Index muss zwischen 1 und {len(recent)} sein"
         
         item = recent[index - 1]
         
-        # Kopiere zurück in Zwischenablage
+        # Kopiere zurueck in Zwischenablage
         if HAS_PYPERCLIP:
             pyperclip.copy(item["content"])
         
-        return f"📋 Kopiert (#{index}):\n{item['content'][:200]}"
+        return f"[OK] Kopiert (#{index}):\n{item['content'][:200]}"
     
     def clear_history(self) -> str:
-        """Löscht Historie"""
+        """Loescht Historie"""
         count = len(self.history)
         self.history = []
         self._save_history()
-        return f"✅ {count} Einträge aus Historie gelöscht"
+        return f"[OK] {count} Eintraege aus Historie geloescht"
     
     def search_history(self, query: str) -> str:
         """Durchsucht Historie"""
@@ -194,9 +195,9 @@ class ClipboardManager:
         ]
         
         if not matches:
-            return f"🔍 Keine Treffer für '{query}'"
+            return f"[--] Keine Treffer fuer '{query}'"
         
-        text = f"🔍 {len(matches)} Treffer für '{query}':\n\n"
+        text = f"{len(matches)} Treffer fuer '{query}':\n\n"
         
         for i, item in enumerate(matches[-5:], 1):
             preview = item["content"][:80].replace("\n", " ")
@@ -213,10 +214,10 @@ class ClipboardManager:
             if HAS_PYPERCLIP:
                 content = pyperclip.paste()
             else:
-                return "❌ Kein Inhalt angegeben und pyperclip nicht verfügbar"
+                return "[!] Kein Inhalt angegeben und pyperclip nicht verfuegbar"
         
         if not content:
-            return "❌ Kein Inhalt zum Speichern"
+            return "[!] Kein Inhalt zum Speichern"
         
         self.snippets[name.lower()] = {
             "content": content,
@@ -225,7 +226,7 @@ class ClipboardManager:
         }
         
         self._save_snippets()
-        return f"✅ Snippet '{name}' gespeichert ({len(content)} Zeichen)"
+        return f"[OK] Snippet '{name}' gespeichert ({len(content)} Zeichen)"
     
     def get_snippet(self, name: str, copy: bool = True) -> str:
         """Holt Snippet"""
@@ -237,29 +238,29 @@ class ClipboardManager:
             if matches:
                 name = matches[0]
             else:
-                return f"❌ Snippet '{name}' nicht gefunden"
+                return f"[!] Snippet '{name}' nicht gefunden"
         
         snippet = self.snippets[name]
         content = snippet["content"]
         
-        # Usage erhöhen
+        # Usage erhoehen
         snippet["usage_count"] = snippet.get("usage_count", 0) + 1
         self._save_snippets()
         
         # In Zwischenablage
         if copy and HAS_PYPERCLIP:
             pyperclip.copy(content)
-            return f"📋 Snippet '{name}' kopiert"
+            return f"[OK] Snippet '{name}' kopiert"
         
         return content
     
     def list_snippets(self) -> str:
         """Listet alle Snippets"""
         if not self.snippets:
-            return "📭 Keine Snippets gespeichert"
+            return "[--] Keine Snippets gespeichert"
         
         text = f"""
-📝 GESPEICHERTE SNIPPETS ({len(self.snippets)})
+GESPEICHERTE SNIPPETS ({len(self.snippets)})
 {'='*40}
 """
         
@@ -273,30 +274,30 @@ class ClipboardManager:
         for name, data in sorted_snippets:
             preview = data["content"][:40].replace("\n", " ")
             usage = data.get("usage_count", 0)
-            text += f"\n📌 {name} ({usage}x): {preview}..."
+            text += f"\n-> {name} ({usage}x): {preview}..."
         
         return text
     
     def delete_snippet(self, name: str) -> str:
-        """Löscht Snippet"""
+        """Loescht Snippet"""
         name = name.lower()
         
         if name in self.snippets:
             del self.snippets[name]
             self._save_snippets()
-            return f"✅ Snippet '{name}' gelöscht"
+            return f"[OK] Snippet '{name}' geloescht"
         
-        return f"❌ Snippet '{name}' nicht gefunden"
+        return f"[!] Snippet '{name}' nicht gefunden"
     
     # ===== MONITORING =====
     
     def start_monitoring(self) -> str:
         """Startet Clipboard-Monitoring"""
         if not HAS_PYPERCLIP:
-            return "❌ pyperclip nicht installiert"
+            return "[!] pyperclip nicht installiert"
         
         if self.monitoring:
-            return "⚠️ Monitoring läuft bereits"
+            return "[!] Monitoring laeuft bereits"
         
         self.monitoring = True
         self.last_content = pyperclip.paste() or ""
@@ -315,27 +316,27 @@ class ClipboardManager:
         self.monitor_thread = threading.Thread(target=monitor, daemon=True)
         self.monitor_thread.start()
         
-        return "👁️ Clipboard-Monitoring gestartet"
+        return "[OK] Clipboard-Monitoring gestartet"
     
     def stop_monitoring(self) -> str:
         """Stoppt Monitoring"""
         if not self.monitoring:
-            return "⚠️ Monitoring lief nicht"
+            return "[!] Monitoring lief nicht"
         
         self.monitoring = False
-        return "⏹️ Clipboard-Monitoring gestoppt"
+        return "[OK] Clipboard-Monitoring gestoppt"
     
     # ===== UTILITIES =====
     
     def analyze_clipboard(self) -> str:
         """Analysiert aktuellen Clipboard-Inhalt"""
         if not HAS_PYPERCLIP:
-            return "❌ pyperclip nicht installiert"
+            return "[!] pyperclip nicht installiert"
         
         content = pyperclip.paste()
         
         if not content:
-            return "📭 Zwischenablage ist leer"
+            return "[--] Zwischenablage ist leer"
         
         # Analyse
         lines = content.count("\n") + 1
@@ -347,7 +348,7 @@ class ClipboardManager:
         if content.startswith("http"):
             content_type = "URL"
         elif "@" in content and "." in content:
-            content_type = "Möglicherweise Email"
+            content_type = "Moeglicherweise Email"
         elif content.replace("-", "").replace(" ", "").isdigit():
             content_type = "Nummer"
         elif content.strip().startswith("{") or content.strip().startswith("["):
@@ -356,17 +357,17 @@ class ClipboardManager:
             content_type = "HTML/XML"
         
         return f"""
-📋 CLIPBOARD ANALYSE
+CLIPBOARD ANALYSE
 {'='*40}
 
-📊 Statistiken:
-   • Zeichen: {chars:,}
-   • Wörter: {words:,}
-   • Zeilen: {lines}
+Statistiken:
+   - Zeichen: {chars:,}
+   - Woerter: {words:,}
+   - Zeilen: {lines}
 
-🏷️ Erkannter Typ: {content_type}
+Erkannter Typ: {content_type}
 
-📄 Vorschau:
+Vorschau:
 {content[:200]}{'...' if len(content) > 200 else ''}
 """
 
@@ -381,11 +382,11 @@ def get_clipboard() -> ClipboardManager:
     return _clipboard
 
 
-# Convenience Funktionen
+# Convenience Funktionen - ASCII kompatible Namen
 def kopiere(text: str) -> str:
     return get_clipboard().copy(text)
 
-def einfügen() -> str:
+def einfuegen() -> str:
     return get_clipboard().paste()
 
 def clipboard_historie(anzahl: int = 10) -> str:
