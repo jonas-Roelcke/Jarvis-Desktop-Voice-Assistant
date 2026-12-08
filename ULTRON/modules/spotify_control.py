@@ -427,38 +427,39 @@ def get_spotify() -> SpotifyController:
     return _spotify
 
 
-# Convenience Funktionen fuer ULTRON - ASCII kompatible Namen
-def musik_play() -> str:
+# ===== ENGLISH FUNCTION NAMES (Windows compatible) =====
+
+def music_play() -> str:
     return get_spotify().play()
 
-def musik_pause() -> str:
+def music_pause() -> str:
     return get_spotify().pause()
 
-def musik_weiter() -> str:
+def music_next() -> str:
     return get_spotify().next_track()
 
-def musik_zurueck() -> str:
+def music_previous() -> str:
     return get_spotify().previous_track()
 
-def musik_lauter() -> str:
+def music_louder() -> str:
     return get_spotify().set_volume(80)
 
-def musik_leiser() -> str:
+def music_quieter() -> str:
     return get_spotify().set_volume(30)
 
-def spiele_lied(name: str) -> str:
+def play_song(name: str) -> str:
     return get_spotify().play_track(name)
 
-def spiele_kuenstler(name: str) -> str:
+def play_artist(name: str) -> str:
     return get_spotify().play_artist(name)
 
-def spiele_playlist(name: str) -> str:
+def play_playlist(name: str) -> str:
     return get_spotify().play_playlist(name)
 
-def was_laeuft() -> str:
+def whats_playing() -> str:
     return get_spotify().get_current_info()
 
-def meine_playlists() -> str:
+def my_playlists() -> str:
     playlists = get_spotify().get_my_playlists(10)
     if not playlists:
         return "Keine Playlists gefunden"
@@ -467,3 +468,18 @@ def meine_playlists() -> str:
     for p in playlists:
         result += f"  - {p['name']} ({p['tracks']} Songs)\n"
     return result
+
+
+# ===== GERMAN ALIASES (backwards compatible) =====
+
+musik_play = music_play
+musik_pause = music_pause
+musik_weiter = music_next
+musik_zurueck = music_previous
+musik_lauter = music_louder
+musik_leiser = music_quieter
+spiele_lied = play_song
+spiele_kuenstler = play_artist
+spiele_playlist = play_playlist
+was_laeuft = whats_playing
+meine_playlists = my_playlists
