@@ -1,7 +1,9 @@
-# ULTRON AI Assistant - Dependencies
+# ULTRON AI Assistant v2.0 - Dependencies
 # Install with: pip install -r requirements.txt
 
-# Core Dependencies (Required)
+# =============================================================================
+# CORE DEPENDENCIES (Required)
+# =============================================================================
 pyttsx3>=2.90
 SpeechRecognition>=3.10.0
 psutil>=5.9.0
@@ -10,7 +12,9 @@ wikipedia>=1.4.0
 requests>=2.28.0
 beautifulsoup4>=4.11.0
 
-# Optional Dependencies (Enhanced Features)
+# =============================================================================
+# OPTIONAL DEPENDENCIES (Enhanced Features)
+# =============================================================================
 screen-brightness-control>=0.19.0
 pywhatkit>=5.4
 pynotifier>=0.5.0
@@ -18,7 +22,31 @@ pygame>=2.1.0
 keyboard>=0.13.5
 pyautogui>=0.9.53
 
-# Additional Tools
+# =============================================================================
+# NEW v2.0 FEATURES
+# =============================================================================
+
+# LLM Integration (for AI Chat)
+# Note: Set environment variables for API keys:
+#   ANTHROPIC_API_KEY - for Claude
+#   OPENAI_API_KEY - for GPT
+#   Or use Ollama locally (no key needed)
+
+# Google Calendar Integration (optional)
+# google-api-python-client>=2.0.0
+# google-auth-oauthlib>=1.0.0
+# google-auth-httplib2>=0.1.0
+
+# =============================================================================
+# ADDITIONAL TOOLS
+# =============================================================================
 halo>=0.0.31
 Pillow>=9.0.0
 googlesearch-python>=1.1.0
+
+# =============================================================================
+# DEVELOPMENT TOOLS (Optional)
+# =============================================================================
+# pytest>=7.0.0
+# black>=23.0.0
+# flake8>=6.0.0
