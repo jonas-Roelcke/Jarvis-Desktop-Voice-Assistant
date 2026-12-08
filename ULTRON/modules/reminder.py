@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 """
 ULTRON Reminder & Timer Module
 ==============================
@@ -39,7 +40,7 @@ class ReminderManager:
         self.timers = {}  # Aktive Timer
         self.alarms = {}  # Aktive Alarme
         
-        # Thread für Hintergrund-Checks
+        # Thread fuer Hintergrund-Checks
         self.running = True
         self.check_thread = threading.Thread(target=self._background_check, daemon=True)
         self.check_thread.start()
@@ -52,7 +53,7 @@ class ReminderManager:
             return {}
     
     def _load_reminders(self) -> List[dict]:
-        """Lädt gespeicherte Erinnerungen"""
+        """Laedt gespeicherte Erinnerungen"""
         try:
             os.makedirs("data", exist_ok=True)
             with open(self.reminders_file, 'r', encoding='utf-8') as f:
@@ -72,7 +73,7 @@ class ReminderManager:
         if HAS_PLYER:
             try:
                 notification.notify(
-                    title=f"🔔 ULTRON: {title}",
+                    title=f"ULTRON: {title}",
                     message=message,
                     timeout=10
                 )
@@ -90,14 +91,14 @@ class ReminderManager:
         if self.speak:
             self.speak(f"{title}. {message}")
         
-        print(f"\n🔔 {title}: {message}\n")
+        print(f"\n[!] {title}: {message}\n")
     
     def _background_check(self):
-        """Hintergrund-Thread für Erinnerungen"""
+        """Hintergrund-Thread fuer Erinnerungen"""
         while self.running:
             now = datetime.now()
             
-            # Prüfe Erinnerungen
+            # Pruefe Erinnerungen
             for reminder in self.reminders[:]:
                 remind_time = datetime.fromisoformat(reminder["time"])
                 
@@ -107,7 +108,7 @@ class ReminderManager:
                     
                     # Wiederholende Erinnerung?
                     if reminder.get("repeat"):
-                        # Nächster Zeitpunkt
+                        # Naechster Zeitpunkt
                         interval = reminder.get("repeat_interval", 86400)  # Default: 1 Tag
                         reminder["time"] = (remind_time + timedelta(seconds=interval)).isoformat()
                         reminder["triggered"] = False
@@ -117,10 +118,10 @@ class ReminderManager:
             # Entferne abgelaufene, nicht-wiederholende
             self.reminders = [r for r in self.reminders if not r.get("triggered") or r.get("repeat")]
             
-            time.sleep(30)  # Prüfe alle 30 Sekunden
+            time.sleep(30)  # Pruefe alle 30 Sekunden
     
     def _parse_time(self, time_str: str) -> Optional[datetime]:
-        """Parst natürliche Zeitangaben"""
+        """Parst natuerliche Zeitangaben"""
         time_str = time_str.lower().strip()
         now = datetime.now()
         
@@ -157,7 +158,7 @@ class ReminderManager:
             minute = int(match.group(2)) if match.group(2) else 0
             target = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
             if target <= now:
-                target += timedelta(days=1)  # Nächster Tag wenn Zeit vorbei
+                target += timedelta(days=1)  # Naechster Tag wenn Zeit vorbei
             return target
         
         # Exakte Zeit "14:30" oder "14.30"
@@ -175,11 +176,11 @@ class ReminderManager:
     # ===== ERINNERUNGEN =====
     
     def add_reminder(self, message: str, time_str: str, repeat: bool = False) -> str:
-        """Fügt Erinnerung hinzu"""
+        """Fuegt Erinnerung hinzu"""
         remind_time = self._parse_time(time_str)
         
         if not remind_time:
-            return f"❌ Konnte Zeit nicht verstehen: '{time_str}'"
+            return f"[!] Konnte Zeit nicht verstehen: '{time_str}'"
         
         reminder = {
             "id": len(self.reminders) + 1,
@@ -194,44 +195,44 @@ class ReminderManager:
         self._save_reminders()
         
         time_formatted = remind_time.strftime("%d.%m.%Y um %H:%M")
-        return f"✅ Erinnerung erstellt: '{message}' am {time_formatted}"
+        return f"[OK] Erinnerung erstellt: '{message}' am {time_formatted}"
     
     def list_reminders(self) -> str:
         """Listet alle Erinnerungen"""
         active = [r for r in self.reminders if not r.get("triggered")]
         
         if not active:
-            return "📭 Keine aktiven Erinnerungen"
+            return "[--] Keine aktiven Erinnerungen"
         
         text = f"""
-📋 AKTIVE ERINNERUNGEN ({len(active)})
+AKTIVE ERINNERUNGEN ({len(active)})
 {'='*40}
 """
         
         for r in sorted(active, key=lambda x: x["time"]):
             time_obj = datetime.fromisoformat(r["time"])
             time_str = time_obj.strftime("%d.%m. %H:%M")
-            repeat_icon = "🔁" if r.get("repeat") else ""
+            repeat_icon = "[R]" if r.get("repeat") else ""
             text += f"\n#{r['id']} {time_str}: {r['message']} {repeat_icon}"
         
         return text
     
     def delete_reminder(self, reminder_id: int) -> str:
-        """Löscht Erinnerung"""
+        """Loescht Erinnerung"""
         for i, r in enumerate(self.reminders):
             if r["id"] == reminder_id:
                 self.reminders.pop(i)
                 self._save_reminders()
-                return f"✅ Erinnerung #{reminder_id} gelöscht"
+                return f"[OK] Erinnerung #{reminder_id} geloescht"
         
-        return f"❌ Erinnerung #{reminder_id} nicht gefunden"
+        return f"[!] Erinnerung #{reminder_id} nicht gefunden"
     
     def clear_reminders(self) -> str:
-        """Löscht alle Erinnerungen"""
+        """Loescht alle Erinnerungen"""
         count = len(self.reminders)
         self.reminders = []
         self._save_reminders()
-        return f"✅ {count} Erinnerungen gelöscht"
+        return f"[OK] {count} Erinnerungen geloescht"
     
     # ===== TIMER =====
     
@@ -263,7 +264,7 @@ class ReminderManager:
                 seconds = int(match.group(1)) * 60
         
         if seconds == 0:
-            return "❌ Konnte Dauer nicht verstehen"
+            return "[!] Konnte Dauer nicht verstehen"
         
         # Timer erstellen
         timer_id = len(self.timers) + 1
@@ -294,15 +295,15 @@ class ReminderManager:
         else:
             duration_text = f"{secs} Sekunden"
         
-        return f"⏱️ Timer '{name}' gesetzt für {duration_text}"
+        return f"[OK] Timer '{name}' gesetzt fuer {duration_text}"
     
     def list_timers(self) -> str:
         """Listet aktive Timer"""
         if not self.timers:
-            return "⏱️ Keine aktiven Timer"
+            return "[--] Keine aktiven Timer"
         
         text = f"""
-⏱️ AKTIVE TIMER
+AKTIVE TIMER
 {'='*40}
 """
         now = datetime.now()
@@ -323,15 +324,15 @@ class ReminderManager:
                 timer["thread"].cancel()
             count = len(self.timers)
             self.timers = {}
-            return f"✅ {count} Timer abgebrochen"
+            return f"[OK] {count} Timer abgebrochen"
         
         if timer_id in self.timers:
             self.timers[timer_id]["thread"].cancel()
             name = self.timers[timer_id]["name"]
             del self.timers[timer_id]
-            return f"✅ Timer '{name}' abgebrochen"
+            return f"[OK] Timer '{name}' abgebrochen"
         
-        return f"❌ Timer #{timer_id} nicht gefunden"
+        return f"[!] Timer #{timer_id} nicht gefunden"
     
     # ===== ALARME =====
     
@@ -340,19 +341,19 @@ class ReminderManager:
         alarm_time = self._parse_time(time_str)
         
         if not alarm_time:
-            return "❌ Konnte Zeit nicht verstehen"
+            return "[!] Konnte Zeit nicht verstehen"
         
         seconds_until = (alarm_time - datetime.now()).total_seconds()
         
         if seconds_until <= 0:
-            return "❌ Alarmzeit liegt in der Vergangenheit"
+            return "[!] Alarmzeit liegt in der Vergangenheit"
         
         alarm_id = len(self.alarms) + 1
         
         def alarm_callback():
             # Wiederholter Alarm-Sound
             for _ in range(5):
-                self._notify(f"⏰ ALARM: {name}", f"Es ist {alarm_time.strftime('%H:%M')} Uhr!")
+                self._notify(f"ALARM: {name}", f"Es ist {alarm_time.strftime('%H:%M')} Uhr!")
                 time.sleep(2)
             
             if alarm_id in self.alarms:
@@ -367,7 +368,7 @@ class ReminderManager:
             "thread": alarm_thread
         }
         
-        return f"⏰ Alarm '{name}' gesetzt für {alarm_time.strftime('%H:%M')} Uhr"
+        return f"[OK] Alarm '{name}' gesetzt fuer {alarm_time.strftime('%H:%M')} Uhr"
     
     def cancel_alarm(self, alarm_id: int = None) -> str:
         """Bricht Alarm ab"""
@@ -376,15 +377,15 @@ class ReminderManager:
                 alarm["thread"].cancel()
             count = len(self.alarms)
             self.alarms = {}
-            return f"✅ {count} Alarme abgebrochen"
+            return f"[OK] {count} Alarme abgebrochen"
         
         if alarm_id in self.alarms:
             self.alarms[alarm_id]["thread"].cancel()
             name = self.alarms[alarm_id]["name"]
             del self.alarms[alarm_id]
-            return f"✅ Alarm '{name}' abgebrochen"
+            return f"[OK] Alarm '{name}' abgebrochen"
         
-        return f"❌ Alarm #{alarm_id} nicht gefunden"
+        return f"[!] Alarm #{alarm_id} nicht gefunden"
     
     # ===== POMODORO =====
     
@@ -392,10 +393,10 @@ class ReminderManager:
         """Startet Pomodoro-Timer"""
         # Arbeits-Timer
         def work_done():
-            self._notify("🍅 Pomodoro", f"Arbeitszeit vorbei! {break_mins} Minuten Pause.")
+            self._notify("Pomodoro", f"Arbeitszeit vorbei! {break_mins} Minuten Pause.")
             # Pausen-Timer
             pause_timer = threading.Timer(break_mins * 60, lambda: 
-                self._notify("🍅 Pomodoro", "Pause vorbei! Bereit für die nächste Runde?"))
+                self._notify("Pomodoro", "Pause vorbei! Bereit fuer die naechste Runde?"))
             pause_timer.start()
         
         work_timer = threading.Timer(work_mins * 60, work_done)
@@ -407,7 +408,7 @@ class ReminderManager:
             "thread": work_timer
         }
         
-        return f"🍅 Pomodoro gestartet: {work_mins} Min Arbeit, dann {break_mins} Min Pause"
+        return f"[OK] Pomodoro gestartet: {work_mins} Min Arbeit, dann {break_mins} Min Pause"
     
     def stop(self):
         """Stoppt Hintergrund-Thread"""
