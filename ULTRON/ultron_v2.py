@@ -1,10 +1,11 @@
+# -*- coding: utf-8 -*-
 """
-███   █████  ██████████████  ███████ ████   ███
-███   █████  ██████████████████████████████  ███
-███   █████     ███   ██████████   ██████████ ███
-███   █████     ███   ██████████   ██████████████
-██████████████████   ███  █████████████ ██████
- ███████ ███████████   ███  ███ ███████ ███  █████
+ _   _ _   _____ ____   ___  _   _
+| | | | | |_   _|  _ \ / _ \| \ | |
+| | | | |   | | | |_) | | | |  \| |
+| | | | |   | | |  _ <| | | |     |
+| |_| | |___| | | | \ \ |_| | |\  |
+ \___/|_____|_| |_|  \_\___/|_| \_|
                                                    
 ULTRON AI v2.0 - Advanced Desktop Voice Assistant
 With LLM Integration, Web Research, Calendar, Notes, Finance & More
@@ -28,7 +29,7 @@ import time
 # =============================================================================
 
 def check_dependencies():
-    """Prüft und installiert fehlende Dependencies"""
+    """Prueft und installiert fehlende Dependencies"""
     required = [
         'pyttsx3', 'SpeechRecognition', 'psutil', 'pyjokes', 
         'wikipedia', 'requests', 'beautifulsoup4'
@@ -138,7 +139,7 @@ except ImportError:
 
 # Spotify
 try:
-    from modules.spotify_control import get_spotify, musik_play, musik_pause, spiele_lied, was_läuft
+    from modules.spotify_control import get_spotify, musik_play, musik_pause, spiele_lied, was_laeuft
     SPOTIFY_AVAILABLE = True
 except ImportError:
     SPOTIFY_AVAILABLE = False
@@ -146,7 +147,7 @@ except ImportError:
 
 # System Control
 try:
-    from modules.system_control import get_system, öffne, schließe, system_status, lautstärke, sperren
+    from modules.system_control import get_system, oeffne, schliesse, system_status, lautstaerke, sperren
     SYSTEM_AVAILABLE = True
 except ImportError:
     SYSTEM_AVAILABLE = False
@@ -162,7 +163,7 @@ except ImportError:
 
 # Translator
 try:
-    from modules.translator import get_translator, übersetze, auf_englisch, auf_deutsch
+    from modules.translator import get_translator, uebersetze, auf_englisch, auf_deutsch
     TRANSLATOR_AVAILABLE = True
 except ImportError:
     TRANSLATOR_AVAILABLE = False
@@ -178,7 +179,7 @@ except ImportError:
 
 # Clipboard
 try:
-    from modules.clipboard_manager import get_clipboard, kopiere, einfügen, clipboard_historie
+    from modules.clipboard_manager import get_clipboard, kopiere, einfuegen, clipboard_historie
     CLIPBOARD_AVAILABLE = True
 except ImportError:
     CLIPBOARD_AVAILABLE = False
@@ -198,6 +199,7 @@ class UltronConfig:
     VOICE_VOLUME = 1.0
     WAKE_WORD = "ultron"
     USE_WAKE_WORD = False
+    USE_VOICE = True  # False = Text-Modus
     
     # Verzeichnisse
     BASE_DIR = os.path.expanduser("~/.ultron")
@@ -214,13 +216,15 @@ class UltronConfig:
 # =============================================================================
 
 class UltronEngine:
-    """Haupt-Engine für ULTRON"""
+    """Haupt-Engine fuer ULTRON"""
     
-    def __init__(self, config: UltronConfig = None):
+    def __init__(self, config: UltronConfig = None, use_voice: bool = True):
         self.config = config or UltronConfig()
         self.config.ensure_dirs()
+        self.use_voice = use_voice
         
-        self.listener = sr.Recognizer()
+        if use_voice:
+            self.listener = sr.Recognizer()
         
         # Text-to-Speech
         self.engine = pyttsx3.init()
@@ -237,14 +241,24 @@ class UltronEngine:
     
     def talk(self, text: str):
         """Spricht Text"""
-        print(f"🔴 [{self.config.ASSISTANT_NAME}]: {text}")
-        self.engine.say(text)
-        self.engine.runAndWait()
+        print(f"[{self.config.ASSISTANT_NAME}]: {text}")
+        if self.use_voice:
+            self.engine.say(text)
+            self.engine.runAndWait()
     
     def listen(self) -> str:
-        """Hört auf Spracheingabe"""
+        """Hoert auf Spracheingabe oder liest Text"""
+        if not self.use_voice:
+            # Text-Modus
+            try:
+                user_input = input("\nDu: ").strip()
+                return user_input.lower()
+            except EOFError:
+                return "beenden"
+        
+        # Voice-Modus
         with sr.Microphone() as source:
-            print("🎤 Listening...")
+            print("\n[*] Listening...")
             self.listener.pause_threshold = 1
             self.listener.adjust_for_ambient_noise(source, duration=0.5)
             
@@ -254,14 +268,14 @@ class UltronEngine:
                 return ""
         
         try:
-            print("🔄 Recognizing...")
+            print("[*] Recognizing...")
             query = self.listener.recognize_google(audio, language=self.config.RECOGNITION_LANGUAGE)
-            print(f"👤 You: {query}")
+            print(f"Du: {query}")
             return query.lower()
         except sr.UnknownValueError:
             return ""
         except sr.RequestError as e:
-            print(f"❌ API Error: {e}")
+            print(f"[!] API Error: {e}")
             return ""
 
 
@@ -280,7 +294,7 @@ class AdvancedFeatures:
     def ask_ai_question(self, question: str):
         """Stellt eine Frage an die KI"""
         if not LLM_AVAILABLE:
-            self.engine.talk("KI-Modul nicht verfügbar. Bitte API Keys konfigurieren.")
+            self.engine.talk("KI-Modul nicht verfuegbar. Bitte API Keys konfigurieren.")
             return
         
         self.engine.talk("Lass mich nachdenken...")
@@ -288,8 +302,8 @@ class AdvancedFeatures:
         try:
             response = ask_ai(question)
             if len(response) > 500:
-                spoken = response[:500] + "... Die vollständige Antwort ist in der Konsole."
-                print(f"\n📝 Vollständige Antwort:\n{response}\n")
+                spoken = response[:500] + "... Die vollstaendige Antwort ist in der Konsole."
+                print(f"\nVollstaendige Antwort:\n{response}\n")
             else:
                 spoken = response
             
@@ -300,7 +314,7 @@ class AdvancedFeatures:
     def change_ai_provider(self, provider: str):
         """Wechselt den KI-Provider"""
         if not LLM_AVAILABLE:
-            self.engine.talk("KI-Modul nicht verfügbar.")
+            self.engine.talk("KI-Modul nicht verfuegbar.")
             return
         
         manager = get_llm_manager()
@@ -310,14 +324,14 @@ class AdvancedFeatures:
             manager.set_provider(provider)
             self.engine.talk(f"KI-Provider zu {provider} gewechselt.")
         else:
-            self.engine.talk(f"Provider {provider} nicht verfügbar. Verfügbar sind: {', '.join(available)}")
+            self.engine.talk(f"Provider {provider} nicht verfuegbar. Verfuegbar sind: {', '.join(available)}")
     
     # === Web Research ===
     
     def web_research(self, query: str):
-        """Führt eine Web-Recherche durch"""
+        """Fuehrt eine Web-Recherche durch"""
         if not RESEARCH_AVAILABLE:
-            self.engine.talk(f"Öffne Google Suche für {query}")
+            self.engine.talk(f"Oeffne Google Suche fuer {query}")
             webbrowser.open(f"https://www.google.com/search?q={query}")
             return
         
@@ -327,7 +341,7 @@ class AdvancedFeatures:
             result = quick_research(query)
             if len(result) > 400:
                 spoken = result[:400] + "..."
-                print(f"\n📝 Vollständiges Ergebnis:\n{result}\n")
+                print(f"\nVollstaendiges Ergebnis:\n{result}\n")
             else:
                 spoken = result
             
@@ -338,7 +352,7 @@ class AdvancedFeatures:
     def get_news(self, category: str = "general"):
         """Holt aktuelle Nachrichten"""
         if not RESEARCH_AVAILABLE:
-            self.engine.talk("Öffne Tagesschau...")
+            self.engine.talk("Oeffne Tagesschau...")
             webbrowser.open("https://www.tagesschau.de")
             return
         
@@ -361,7 +375,7 @@ class AdvancedFeatures:
     def get_todays_events(self):
         """Holt heutige Termine"""
         if not CALENDAR_AVAILABLE:
-            self.engine.talk("Kalender-Modul nicht verfügbar.")
+            self.engine.talk("Kalender-Modul nicht verfuegbar.")
             return
         
         try:
@@ -375,27 +389,27 @@ class AdvancedFeatures:
             self.engine.talk(f"Kalender-Fehler: {e}")
     
     def add_calendar_event(self, title: str, when: str):
-        """Fügt einen Termin hinzu"""
+        """Fuegt einen Termin hinzu"""
         if not CALENDAR_AVAILABLE:
-            self.engine.talk("Kalender-Modul nicht verfügbar.")
+            self.engine.talk("Kalender-Modul nicht verfuegbar.")
             return
         
         try:
             event = add_event(title, when)
-            self.engine.talk(f"Termin '{title}' für {event.format_date()} um {event.format_time()} erstellt.")
+            self.engine.talk(f"Termin '{title}' fuer {event.format_date()} um {event.format_time()} erstellt.")
         except Exception as e:
             self.engine.talk(f"Konnte Termin nicht erstellen: {e}")
     
     def get_next_event(self):
-        """Holt den nächsten Termin"""
+        """Holt den naechsten Termin"""
         if not CALENDAR_AVAILABLE:
-            self.engine.talk("Kalender-Modul nicht verfügbar.")
+            self.engine.talk("Kalender-Modul nicht verfuegbar.")
             return
         
         try:
             event = get_next_appointment()
             if event:
-                self.engine.talk(f"Dein nächster Termin ist {event.title} am {event.format_date()} um {event.format_time()}.")
+                self.engine.talk(f"Dein naechster Termin ist {event.title} am {event.format_date()} um {event.format_time()}.")
             else:
                 self.engine.talk("Du hast keine anstehenden Termine.")
         except Exception as e:
@@ -406,7 +420,7 @@ class AdvancedFeatures:
     def create_note(self, content: str):
         """Erstellt eine Notiz"""
         if not NOTES_AVAILABLE:
-            self.engine.talk("Notiz-Modul nicht verfügbar.")
+            self.engine.talk("Notiz-Modul nicht verfuegbar.")
             return
         
         try:
@@ -418,7 +432,7 @@ class AdvancedFeatures:
     def search_in_notes(self, query: str):
         """Sucht in Notizen"""
         if not NOTES_AVAILABLE:
-            self.engine.talk("Notiz-Modul nicht verfügbar.")
+            self.engine.talk("Notiz-Modul nicht verfuegbar.")
             return
         
         try:
@@ -435,7 +449,7 @@ class AdvancedFeatures:
     def list_recent_notes(self):
         """Listet letzte Notizen"""
         if not NOTES_AVAILABLE:
-            self.engine.talk("Notiz-Modul nicht verfügbar.")
+            self.engine.talk("Notiz-Modul nicht verfuegbar.")
             return
         
         try:
@@ -454,7 +468,7 @@ class AdvancedFeatures:
     def get_stock_price(self, symbol: str):
         """Holt Aktienkurs"""
         if not FINANCE_AVAILABLE:
-            self.engine.talk(f"Öffne Aktiensuche für {symbol}...")
+            self.engine.talk(f"Oeffne Aktiensuche fuer {symbol}...")
             webbrowser.open(f"https://www.google.com/finance/quote/{symbol}")
             return
         
@@ -467,7 +481,7 @@ class AdvancedFeatures:
                     f"{direction} um {abs(quote.change_percent):.2f} Prozent."
                 )
             else:
-                self.engine.talk(f"Konnte keinen Kurs für {symbol} finden.")
+                self.engine.talk(f"Konnte keinen Kurs fuer {symbol} finden.")
         except Exception as e:
             self.engine.talk(f"Fehler beim Abrufen: {e}")
     
@@ -486,14 +500,14 @@ class AdvancedFeatures:
                     f"{direction} um {abs(crypto['change_24h']):.2f} Prozent in 24 Stunden."
                 )
             else:
-                self.engine.talk(f"Konnte keinen Kurs für {symbol} finden.")
+                self.engine.talk(f"Konnte keinen Kurs fuer {symbol} finden.")
         except Exception as e:
             self.engine.talk(f"Fehler: {e}")
     
     def get_portfolio_summary(self):
         """Holt Portfolio-Zusammenfassung"""
         if not FINANCE_AVAILABLE:
-            self.engine.talk("Finanz-Modul nicht verfügbar.")
+            self.engine.talk("Finanz-Modul nicht verfuegbar.")
             return
         
         try:
@@ -511,7 +525,7 @@ class AdvancedFeatures:
             self.engine.talk(f"Fehler: {e}")
     
     def get_market_overview(self):
-        """Holt Marktübersicht"""
+        """Holt Marktuebersicht"""
         if not FINANCE_AVAILABLE:
             webbrowser.open("https://www.google.com/finance")
             return
@@ -521,7 +535,7 @@ class AdvancedFeatures:
             overview = manager.get_market_overview()
             
             if overview:
-                self.engine.talk("Hier ist die Marktübersicht:")
+                self.engine.talk("Hier ist die Marktuebersicht:")
                 for index, data in overview.items():
                     direction = "plus" if data['change'] >= 0 else "minus"
                     self.engine.talk(
@@ -536,9 +550,9 @@ class AdvancedFeatures:
     # === Email ===
     
     def check_inbox(self):
-        """Prüft Posteingang"""
+        """Prueft Posteingang"""
         if not EMAIL_AVAILABLE:
-            self.engine.talk("Email-Modul nicht verfügbar.")
+            self.engine.talk("Email-Modul nicht verfuegbar.")
             return
         
         try:
@@ -550,12 +564,12 @@ class AdvancedFeatures:
     def summarize_inbox(self):
         """Fasst Posteingang zusammen"""
         if not EMAIL_AVAILABLE:
-            self.engine.talk("Email-Modul nicht verfügbar.")
+            self.engine.talk("Email-Modul nicht verfuegbar.")
             return
         
         try:
             summary = inbox_summary()
-            print(summary)  # Vollständig in Konsole
+            print(summary)
             self.engine.talk("Ich habe deine Emails zusammengefasst. Details sind in der Konsole.")
         except Exception as e:
             self.engine.talk(f"Fehler: {e}")
@@ -565,7 +579,7 @@ class AdvancedFeatures:
     def control_lights(self, action: str, target: str = None):
         """Steuert Lichter"""
         if not SMART_HOME_AVAILABLE:
-            self.engine.talk("Smart Home Modul nicht verfügbar.")
+            self.engine.talk("Smart Home Modul nicht verfuegbar.")
             return
         
         try:
@@ -581,9 +595,9 @@ class AdvancedFeatures:
             self.engine.talk(f"Smart Home Fehler: {e}")
     
     def run_smart_routine(self, routine: str):
-        """Führt Smart Home Routine aus"""
+        """Fuehrt Smart Home Routine aus"""
         if not SMART_HOME_AVAILABLE:
-            self.engine.talk("Smart Home Modul nicht verfügbar.")
+            self.engine.talk("Smart Home Modul nicht verfuegbar.")
             return
         
         try:
@@ -603,7 +617,7 @@ class AdvancedFeatures:
     def control_music(self, action: str, query: str = None):
         """Steuert Musik"""
         if not SPOTIFY_AVAILABLE:
-            self.engine.talk("Spotify Modul nicht verfügbar.")
+            self.engine.talk("Spotify Modul nicht verfuegbar.")
             return
         
         try:
@@ -614,7 +628,7 @@ class AdvancedFeatures:
             elif action == "spiele" and query:
                 result = spiele_lied(query)
             elif action == "info":
-                result = was_läuft()
+                result = was_laeuft()
             else:
                 result = "Unbekannter Musik-Befehl"
             
@@ -627,13 +641,12 @@ class AdvancedFeatures:
     def get_weather(self, city: str = None):
         """Holt Wetter"""
         if not WEATHER_AVAILABLE:
-            self.engine.talk("Wetter-Modul nicht verfügbar.")
+            self.engine.talk("Wetter-Modul nicht verfuegbar.")
             return
         
         try:
             result = wetter(city)
-            print(result)  # Vollständig in Konsole
-            # Kurze Version sprechen
+            print(result)
             temp = temperatur(city)
             self.engine.talk(temp)
         except Exception as e:
@@ -642,7 +655,7 @@ class AdvancedFeatures:
     def get_weather_forecast(self, city: str = None):
         """Holt Wettervorhersage"""
         if not WEATHER_AVAILABLE:
-            self.engine.talk("Wetter-Modul nicht verfügbar.")
+            self.engine.talk("Wetter-Modul nicht verfuegbar.")
             return
         
         try:
@@ -653,9 +666,9 @@ class AdvancedFeatures:
             self.engine.talk(f"Fehler: {e}")
     
     def check_umbrella(self, city: str = None):
-        """Prüft ob Regenschirm nötig"""
+        """Prueft ob Regenschirm noetig"""
         if not WEATHER_AVAILABLE:
-            self.engine.talk("Wetter-Modul nicht verfügbar.")
+            self.engine.talk("Wetter-Modul nicht verfuegbar.")
             return
         
         try:
@@ -667,32 +680,31 @@ class AdvancedFeatures:
     # === Translator ===
     
     def translate_text(self, text: str, target_lang: str):
-        """Übersetzt Text"""
+        """Uebersetzt Text"""
         if not TRANSLATOR_AVAILABLE:
-            self.engine.talk("Übersetzer-Modul nicht verfügbar.")
+            self.engine.talk("Uebersetzer-Modul nicht verfuegbar.")
             return
         
         try:
-            result = übersetze(text, target_lang)
+            result = uebersetze(text, target_lang)
             print(result)
-            # Kurze Version
             if target_lang.lower() in ['englisch', 'english', 'en']:
                 translated = auf_englisch(text)
             elif target_lang.lower() in ['deutsch', 'german', 'de']:
                 translated = auf_deutsch(text)
             else:
-                translated = übersetze(text, target_lang)
+                translated = uebersetze(text, target_lang)
             
-            self.engine.talk(f"Die Übersetzung lautet: {translated}")
+            self.engine.talk(f"Die Uebersetzung lautet: {translated}")
         except Exception as e:
-            self.engine.talk(f"Übersetzungs-Fehler: {e}")
+            self.engine.talk(f"Uebersetzungs-Fehler: {e}")
     
     # === Reminders ===
     
     def set_reminder(self, message: str, when: str):
         """Setzt Erinnerung"""
         if not REMINDER_AVAILABLE:
-            self.engine.talk("Erinnerungs-Modul nicht verfügbar.")
+            self.engine.talk("Erinnerungs-Modul nicht verfuegbar.")
             return
         
         try:
@@ -704,7 +716,7 @@ class AdvancedFeatures:
     def set_timer(self, duration: str, name: str = "Timer"):
         """Setzt Timer"""
         if not REMINDER_AVAILABLE:
-            self.engine.talk("Timer-Modul nicht verfügbar.")
+            self.engine.talk("Timer-Modul nicht verfuegbar.")
             return
         
         try:
@@ -716,7 +728,7 @@ class AdvancedFeatures:
     def set_alarm(self, time_str: str, name: str = "Alarm"):
         """Setzt Alarm"""
         if not REMINDER_AVAILABLE:
-            self.engine.talk("Alarm-Modul nicht verfügbar.")
+            self.engine.talk("Alarm-Modul nicht verfuegbar.")
             return
         
         try:
@@ -728,7 +740,7 @@ class AdvancedFeatures:
     def start_pomodoro(self):
         """Startet Pomodoro"""
         if not REMINDER_AVAILABLE:
-            self.engine.talk("Pomodoro nicht verfügbar.")
+            self.engine.talk("Pomodoro nicht verfuegbar.")
             return
         
         try:
@@ -757,7 +769,7 @@ class BasicFeatures:
         """Sagt das Datum"""
         today = datetime.datetime.now()
         weekdays = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
-        months = ["Januar", "Februar", "März", "April", "Mai", "Juni", 
+        months = ["Januar", "Februar", "Maerz", "April", "Mai", "Juni", 
                   "Juli", "August", "September", "Oktober", "November", "Dezember"]
         
         weekday = weekdays[today.weekday()]
@@ -768,7 +780,7 @@ class BasicFeatures:
         """Zeigt Akkustand"""
         battery = psutil.sensors_battery()
         if battery:
-            status = "und lädt" if battery.power_plugged else "auf Batterie"
+            status = "und laedt" if battery.power_plugged else "auf Batterie"
             self.engine.talk(f"Der Akku ist bei {battery.percent} Prozent {status}")
         else:
             self.engine.talk("Konnte Batteriestatus nicht ermitteln")
@@ -780,9 +792,9 @@ class BasicFeatures:
                 sbc.set_brightness(level)
                 self.engine.talk(f"Helligkeit auf {level} Prozent gesetzt")
             except:
-                self.engine.talk("Konnte Helligkeit nicht ändern")
+                self.engine.talk("Konnte Helligkeit nicht aendern")
         else:
-            self.engine.talk("Helligkeitssteuerung nicht verfügbar")
+            self.engine.talk("Helligkeitssteuerung nicht verfuegbar")
     
     def search_google(self, query: str):
         """Google Suche"""
@@ -806,10 +818,10 @@ class BasicFeatures:
         else:
             url = f"https://www.youtube.com/results?search_query={query.replace(' ', '+')}"
             webbrowser.open(url)
-            self.engine.talk(f"Öffne YouTube Suche für {query}")
+            self.engine.talk(f"Oeffne YouTube Suche fuer {query}")
     
     def open_website(self, site: str):
-        """Öffnet Website"""
+        """Oeffnet Website"""
         sites = {
             "youtube": "youtube.com",
             "google": "google.com",
@@ -821,10 +833,10 @@ class BasicFeatures:
         }
         url = sites.get(site.lower(), f"{site}.com")
         webbrowser.open(f"https://www.{url}")
-        self.engine.talk(f"Öffne {site}")
+        self.engine.talk(f"Oeffne {site}")
     
     def tell_joke(self):
-        """Erzählt einen Witz"""
+        """Erzaehlt einen Witz"""
         try:
             joke = pyjokes.get_joke(language='de')
         except:
@@ -838,23 +850,21 @@ class BasicFeatures:
             expression = expression.replace("mal", "*").replace("geteilt durch", "/")
             expression = expression.replace("hoch", "**")
             
-            # Sichere Auswertung
             allowed = set("0123456789+-*/.() ")
             if all(c in allowed for c in expression):
                 result = eval(expression)
                 self.engine.talk(f"Das Ergebnis ist {result}")
             else:
-                self.engine.talk("Ungültiger Ausdruck")
+                self.engine.talk("Ungueltiger Ausdruck")
         except:
             self.engine.talk("Konnte nicht berechnen")
     
     def open_app(self, app_name: str):
-        """Öffnet eine App"""
+        """Oeffnet eine App"""
         if SYSTEM_AVAILABLE:
-            result = öffne(app_name)
+            result = oeffne(app_name)
             self.engine.talk(result)
         else:
-            # Fallback
             apps = {
                 "chrome": "chrome", "firefox": "firefox", "notepad": "notepad",
                 "rechner": "calc", "calculator": "calc", "explorer": "explorer",
@@ -866,9 +876,9 @@ class BasicFeatures:
             app = apps.get(app_name.lower(), app_name)
             try:
                 subprocess.Popen(app, shell=True)
-                self.engine.talk(f"Öffne {app_name}")
+                self.engine.talk(f"Oeffne {app_name}")
             except:
-                self.engine.talk(f"Konnte {app_name} nicht öffnen")
+                self.engine.talk(f"Konnte {app_name} nicht oeffnen")
 
 
 # =============================================================================
@@ -878,15 +888,15 @@ class BasicFeatures:
 class ULTRON:
     """Haupt-ULTRON Klasse v2.0"""
     
-    def __init__(self):
+    def __init__(self, use_voice: bool = True):
         self.config = UltronConfig()
-        self.engine = UltronEngine(self.config)
+        self.engine = UltronEngine(self.config, use_voice=use_voice)
         self.basic = BasicFeatures(self.engine)
         self.advanced = AdvancedFeatures(self.engine)
         self.running = False
     
     def greet(self):
-        """Begrüßung"""
+        """Begruessung"""
         hour = datetime.datetime.now().hour
         
         if 5 <= hour < 12:
@@ -903,87 +913,87 @@ class ULTRON:
                         "Wie kann ich dir helfen?")
     
     def show_capabilities(self):
-        """Zeigt alle Fähigkeiten"""
+        """Zeigt alle Faehigkeiten"""
         capabilities = """
         
-🤖 ULTRON v2.0 - Verfügbare Befehle:
+ULTRON v2.0 - Verfuegbare Befehle:
 
-📱 BASICS:
-  • "wie spät ist es" - Uhrzeit
-  • "welcher tag" - Datum
-  • "akku" - Batteriestatus
-  • "helligkeit 50" - Bildschirmhelligkeit
+[BASICS]
+  - "wie spaet ist es" - Uhrzeit
+  - "welcher tag" - Datum
+  - "akku" - Batteriestatus
+  - "helligkeit 50" - Bildschirmhelligkeit
 
-🌐 WEB:
-  • "suche nach [thema]" - Google Suche
-  • "wikipedia [thema]" - Wikipedia
-  • "youtube [video]" - YouTube
-  • "öffne [website]" - Website öffnen
+[WEB]
+  - "suche nach [thema]" - Google Suche
+  - "wikipedia [thema]" - Wikipedia
+  - "youtube [video]" - YouTube
+  - "oeffne [website]" - Website oeffnen
 
-🧠 KI:
-  • "frag [frage]" - KI-Frage stellen
-  • "erkläre [thema]" - KI-Erklärung
-  • "wechsle zu claude/gpt/ollama" - KI wechseln
+[KI]
+  - "frag [frage]" - KI-Frage stellen
+  - "erklaere [thema]" - KI-Erklaerung
+  - "wechsle zu claude/gpt/ollama" - KI wechseln
 
-🔍 RECHERCHE:
-  • "recherchiere [thema]" - Web-Recherche
-  • "nachrichten" - Aktuelle News
+[RECHERCHE]
+  - "recherchiere [thema]" - Web-Recherche
+  - "nachrichten" - Aktuelle News
 
-📅 KALENDER:
-  • "termine heute" - Heutige Termine
-  • "nächster termin" - Nächster Termin
-  • "termin [titel] [wann]" - Termin erstellen
+[KALENDER]
+  - "termine heute" - Heutige Termine
+  - "naechster termin" - Naechster Termin
+  - "termin [titel] [wann]" - Termin erstellen
 
-📝 NOTIZEN:
-  • "notiz [text]" - Schnellnotiz
-  • "suche notiz [thema]" - In Notizen suchen
+[NOTIZEN]
+  - "notiz [text]" - Schnellnotiz
+  - "suche notiz [thema]" - In Notizen suchen
 
-💰 FINANZEN:
-  • "aktie [symbol]" - Aktienkurs
-  • "bitcoin" / "ethereum" - Kryptokurs
-  • "portfolio" - Portfolio-Übersicht
+[FINANZEN]
+  - "aktie [symbol]" - Aktienkurs
+  - "bitcoin" / "ethereum" - Kryptokurs
+  - "portfolio" - Portfolio-Uebersicht
 
-📧 EMAIL:
-  • "emails prüfen" - Neue Emails
-  • "posteingang" - Inbox Zusammenfassung
+[EMAIL]
+  - "emails pruefen" - Neue Emails
+  - "posteingang" - Inbox Zusammenfassung
 
-🏠 SMART HOME:
-  • "licht an/aus" - Lichter steuern
-  • "szene [name]" - Szene aktivieren
-  • "guten morgen/nacht" - Routinen
+[SMART HOME]
+  - "licht an/aus" - Lichter steuern
+  - "szene [name]" - Szene aktivieren
+  - "guten morgen/nacht" - Routinen
 
-🎵 MUSIK (Spotify):
-  • "musik play/pause" - Wiedergabe
-  • "spiele [lied]" - Lied abspielen
-  • "was läuft" - Aktueller Song
+[MUSIK] (Spotify)
+  - "musik play/pause" - Wiedergabe
+  - "spiele [lied]" - Lied abspielen
+  - "was laeuft" - Aktueller Song
 
-🌤️ WETTER:
-  • "wetter" - Aktuelles Wetter
-  • "vorhersage" - Wettervorhersage
-  • "regenschirm" - Brauche ich einen?
+[WETTER]
+  - "wetter" - Aktuelles Wetter
+  - "vorhersage" - Wettervorhersage
+  - "regenschirm" - Brauche ich einen?
 
-🌍 ÜBERSETZER:
-  • "übersetze [text] auf englisch"
+[UEBERSETZER]
+  - "uebersetze [text] auf englisch"
 
-⏰ TIMER & ALARME:
-  • "timer 5 minuten"
-  • "alarm um 7 uhr"
-  • "erinnere mich an [text] in [zeit]"
-  • "pomodoro" - Pomodoro-Timer
+[TIMER & ALARME]
+  - "timer 5 minuten"
+  - "alarm um 7 uhr"
+  - "erinnere mich an [text] in [zeit]"
+  - "pomodoro" - Pomodoro-Timer
 
-🔧 SYSTEM:
-  • "öffne [app]" - App öffnen
-  • "schließe [app]" - App schließen
-  • "system status" - PC-Status
-  • "lautstärke 50" - Lautstärke
+[SYSTEM]
+  - "oeffne [app]" - App oeffnen
+  - "schliesse [app]" - App schliessen
+  - "system status" - PC-Status
+  - "lautstaerke 50" - Lautstaerke
 
-🎭 SPASS:
-  • "witz" - Witz erzählen
-  • "rechne [ausdruck]" - Berechnen
+[SPASS]
+  - "witz" - Witz erzaehlen
+  - "rechne [ausdruck]" - Berechnen
 
-🚪 STEUERUNG:
-  • "beenden" - ULTRON beenden
-  • "hilfe" - Diese Liste zeigen
+[STEUERUNG]
+  - "beenden" - ULTRON beenden
+  - "hilfe" - Diese Liste zeigen
 
         """
         print(capabilities)
@@ -996,8 +1006,8 @@ class ULTRON:
             return True
         
         # === BEENDEN ===
-        if any(word in command for word in ['beenden', 'tschüss', 'auf wiedersehen', 'exit']):
-            self.engine.talk("Auf Wiedersehen! Bis zum nächsten Mal.")
+        if any(word in command for word in ['beenden', 'tschuess', 'auf wiedersehen', 'exit', 'quit']):
+            self.engine.talk("Auf Wiedersehen! Bis zum naechsten Mal.")
             return False
         
         # === HILFE ===
@@ -1009,9 +1019,9 @@ class ULTRON:
             question = command.replace('frag ', '').replace('frage ', '').strip()
             self.advanced.ask_ai_question(question)
         
-        elif command.startswith('erkläre ') or command.startswith('erklär '):
-            topic = command.replace('erkläre ', '').replace('erklär ', '').strip()
-            self.advanced.ask_ai_question(f"Erkläre mir {topic}")
+        elif command.startswith('erklaere ') or command.startswith('erklaer '):
+            topic = command.replace('erklaere ', '').replace('erklaer ', '').strip()
+            self.advanced.ask_ai_question(f"Erklaere mir {topic}")
         
         elif 'wechsle zu' in command or 'wechsel zu' in command:
             provider = command.split('zu')[-1].strip()
@@ -1032,7 +1042,7 @@ class ULTRON:
         elif any(word in command for word in ['termine heute', 'heutige termine', 'mein tag']):
             self.advanced.get_todays_events()
         
-        elif 'nächster termin' in command or 'nächsten termin' in command:
+        elif 'naechster termin' in command or 'naechsten termin' in command:
             self.advanced.get_next_event()
         
         elif command.startswith('termin '):
@@ -1069,11 +1079,11 @@ class ULTRON:
         elif 'portfolio' in command:
             self.advanced.get_portfolio_summary()
         
-        elif 'markt' in command or 'börse' in command:
+        elif 'markt' in command or 'boerse' in command:
             self.advanced.get_market_overview()
         
         # === EMAIL ===
-        elif any(word in command for word in ['emails prüfen', 'email prüfen', 'neue mails']):
+        elif any(word in command for word in ['emails pruefen', 'email pruefen', 'neue mails']):
             self.advanced.check_inbox()
         
         elif any(word in command for word in ['posteingang', 'inbox']):
@@ -1109,7 +1119,7 @@ class ULTRON:
             song = command.replace('spiele ', '').strip()
             self.advanced.control_music("spiele", song)
         
-        elif 'was läuft' in command or 'welcher song' in command:
+        elif 'was laeuft' in command or 'welcher song' in command:
             self.advanced.control_music("info")
         
         # === WETTER ===
@@ -1128,15 +1138,14 @@ class ULTRON:
         elif 'regenschirm' in command or 'umbrella' in command:
             self.advanced.check_umbrella()
         
-        # === ÜBERSETZER ===
-        elif 'übersetze' in command or 'translate' in command:
-            # "übersetze hallo auf englisch"
-            parts = command.replace('übersetze ', '').replace('translate ', '')
+        # === UEBERSETZER ===
+        elif 'uebersetze' in command or 'translate' in command:
+            parts = command.replace('uebersetze ', '').replace('translate ', '')
             if ' auf ' in parts:
                 text, lang = parts.rsplit(' auf ', 1)
                 self.advanced.translate_text(text.strip(), lang.strip())
             else:
-                self.engine.talk("Sage z.B. 'übersetze Hallo auf Englisch'")
+                self.engine.talk("Sage z.B. 'uebersetze Hallo auf Englisch'")
         
         # === TIMER & ALARME ===
         elif command.startswith('timer '):
@@ -1148,7 +1157,6 @@ class ULTRON:
             self.advanced.set_alarm(time_str)
         
         elif 'erinnere mich' in command:
-            # "erinnere mich an meeting in 30 minuten"
             parts = command.replace('erinnere mich an ', '').replace('erinnere mich ', '')
             if ' in ' in parts:
                 message, when = parts.rsplit(' in ', 1)
@@ -1171,10 +1179,10 @@ class ULTRON:
             else:
                 self.basic.get_battery()
         
-        elif 'lautstärke' in command or 'volume' in command:
+        elif 'lautstaerke' in command or 'volume' in command:
             numbers = re.findall(r'\d+', command)
             if numbers and SYSTEM_AVAILABLE:
-                result = lautstärke(int(numbers[0]))
+                result = lautstaerke(int(numbers[0]))
                 self.engine.talk(result)
         
         elif 'sperren' in command or 'lock' in command:
@@ -1183,7 +1191,7 @@ class ULTRON:
                 self.engine.talk(result)
         
         # === BASIC FEATURES ===
-        elif any(word in command for word in ['uhrzeit', 'wie spät', 'zeit']):
+        elif any(word in command for word in ['uhrzeit', 'wie spaet', 'zeit']):
             self.basic.get_time()
         
         elif any(word in command for word in ['datum', 'welcher tag']):
@@ -1210,20 +1218,20 @@ class ULTRON:
             if query:
                 self.basic.play_youtube(query)
         
-        elif command.startswith('öffne '):
-            target = command.replace('öffne ', '').strip()
+        elif command.startswith('oeffne '):
+            target = command.replace('oeffne ', '').strip()
             if any(site in target for site in ['youtube', 'google', 'instagram', 'twitter', 'github', 'netflix', 'amazon']):
                 self.basic.open_website(target)
             else:
                 self.basic.open_app(target)
         
-        elif command.startswith('schließe '):
-            app = command.replace('schließe ', '').strip()
+        elif command.startswith('schliesse '):
+            app = command.replace('schliesse ', '').strip()
             if SYSTEM_AVAILABLE:
-                result = schließe(app)
+                result = schliesse(app)
                 self.engine.talk(result)
             else:
-                self.engine.talk("System-Modul nicht verfügbar.")
+                self.engine.talk("System-Modul nicht verfuegbar.")
         
         elif 'witz' in command:
             self.basic.tell_joke()
@@ -1232,7 +1240,7 @@ class ULTRON:
             expression = re.sub(r'(rechne|berechne)', '', command).strip()
             self.basic.calculate(expression)
         
-        # === BEGRÜSSUNG ===
+        # === BEGRUESSUNG ===
         elif any(word in command for word in ['hallo', 'hi', 'hey']):
             responses = ["Hallo!", "Hi! Wie kann ich helfen?", "Hey! Was gibt's?"]
             self.engine.talk(random.choice(responses))
@@ -1242,15 +1250,15 @@ class ULTRON:
             self.engine.talk(random.choice(responses))
         
         elif 'wer bist du' in command:
-            self.engine.talk(f"Ich bin {self.config.ASSISTANT_NAME}, dein persönlicher KI-Assistent mit erweiterten Fähigkeiten.")
+            self.engine.talk(f"Ich bin {self.config.ASSISTANT_NAME}, dein persoenlicher KI-Assistent mit erweiterten Faehigkeiten.")
         
-        # === UNBEKANNT → KI FRAGEN ===
+        # === UNBEKANNT -> KI FRAGEN ===
         else:
             if LLM_AVAILABLE:
                 self.engine.talk("Lass mich nachdenken...")
                 self.advanced.ask_ai_question(command)
             else:
-                self.engine.talk("Das habe ich nicht verstanden. Sage 'Hilfe' für eine Liste der Befehle.")
+                self.engine.talk("Das habe ich nicht verstanden. Sage 'Hilfe' fuer eine Liste der Befehle.")
         
         return True
     
@@ -1260,30 +1268,30 @@ class ULTRON:
         self.greet()
         
         print("\n" + "=" * 60)
-        print(f"🔴 {self.config.ASSISTANT_NAME} v2.0 ist aktiv!")
-        print("   Sage einen Befehl oder 'Hilfe' für alle Optionen")
+        print(f"[*] {self.config.ASSISTANT_NAME} v2.0 ist aktiv!")
+        print("    Sage einen Befehl oder 'Hilfe' fuer alle Optionen")
         print("=" * 60 + "\n")
         
         # Zeige Status der Module
         modules_status = {
-            "🧠 LLM/KI": LLM_AVAILABLE,
-            "🔍 Web Research": RESEARCH_AVAILABLE,
-            "📅 Kalender": CALENDAR_AVAILABLE,
-            "📝 Notizen": NOTES_AVAILABLE,
-            "💰 Finanzen": FINANCE_AVAILABLE,
-            "📧 Email": EMAIL_AVAILABLE,
-            "🏠 Smart Home": SMART_HOME_AVAILABLE,
-            "🎵 Spotify": SPOTIFY_AVAILABLE,
-            "⚙️ System": SYSTEM_AVAILABLE,
-            "🌤️ Wetter": WEATHER_AVAILABLE,
-            "🌍 Übersetzer": TRANSLATOR_AVAILABLE,
-            "⏰ Reminder": REMINDER_AVAILABLE,
-            "📋 Clipboard": CLIPBOARD_AVAILABLE,
+            "LLM/KI": LLM_AVAILABLE,
+            "Web Research": RESEARCH_AVAILABLE,
+            "Kalender": CALENDAR_AVAILABLE,
+            "Notizen": NOTES_AVAILABLE,
+            "Finanzen": FINANCE_AVAILABLE,
+            "Email": EMAIL_AVAILABLE,
+            "Smart Home": SMART_HOME_AVAILABLE,
+            "Spotify": SPOTIFY_AVAILABLE,
+            "System": SYSTEM_AVAILABLE,
+            "Wetter": WEATHER_AVAILABLE,
+            "Uebersetzer": TRANSLATOR_AVAILABLE,
+            "Reminder": REMINDER_AVAILABLE,
+            "Clipboard": CLIPBOARD_AVAILABLE,
         }
         
         print("Module Status:")
         for module, available in modules_status.items():
-            status = "✅" if available else "❌"
+            status = "[OK]" if available else "[--]"
             print(f"  {status} {module}")
         print()
         
@@ -1304,7 +1312,7 @@ class ULTRON:
                 self.engine.talk("Auf Wiedersehen!")
                 break
             except Exception as e:
-                print(f"❌ Fehler: {e}")
+                print(f"[!] Fehler: {e}")
                 continue
 
 
@@ -1312,23 +1320,48 @@ class ULTRON:
 # ENTRY POINT
 # =============================================================================
 
-if __name__ == "__main__":
+def main():
     print("""
-    ███   █████  ██████████████  ███████ ████   ███
-    ███   █████  ██████████████████████████████  ███
-    ███   █████     ███   ██████████   ██████████ ███
-    ███   █████     ███   ██████████   ██████████████
-    ██████████████████   ███  █████████████ ██████
-     ███████ ███████████   ███  ███ ███████ ███  █████
+    
+ _   _ _   _____ ____   ___  _   _
+| | | | | |_   _|  _ \ / _ \| \ | |
+| | | | |   | | | |_) | | | |  \\| |
+| | | | |   | | |  _ <| | | |     |
+| |_| | |___| | | | \\ \\ |_| | |\\  |
+ \\___/|_____|_| |_|  \\_\\___/|_| \\_|
                         v2.0                          
     
-    Starting ULTRON AI Assistant with All Modules...
+    ULTRON AI Assistant - Starting...
     """)
     
-    ultron = ULTRON()
+    # Frage nach Modus
+    print("=" * 50)
+    print("Wie moechtest du kommunizieren?")
+    print("  [1] Sprache (Mikrofon)")
+    print("  [2] Text (Tastatur)")
+    print("=" * 50)
+    
+    try:
+        choice = input("\nWaehle (1 oder 2): ").strip()
+    except:
+        choice = "2"
+    
+    use_voice = choice != "2"
+    
+    if not use_voice:
+        print("\n[*] Text-Modus aktiviert. Tippe deine Befehle ein.\n")
+    else:
+        print("\n[*] Sprach-Modus aktiviert. Sprich deine Befehle.\n")
+    
+    ultron = ULTRON(use_voice=use_voice)
     
     try:
         ultron.run()
     except Exception as e:
-        print(f"\n❌ Fatal Error: {e}")
-        raise
+        print(f"\n[!] Fatal Error: {e}")
+        import traceback
+        traceback.print_exc()
+
+
+if __name__ == "__main__":
+    main()
