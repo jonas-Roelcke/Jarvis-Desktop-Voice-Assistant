@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 """
 ULTRON Weather Module
 =====================
@@ -11,7 +12,7 @@ from typing import Dict, Optional, List
 from datetime import datetime, timedelta
 
 class WeatherService:
-    """Wetter-Service für ULTRON"""
+    """Wetter-Service fuer ULTRON"""
     
     def __init__(self, config_path: str = "config.json"):
         self.config = self._load_config(config_path)
@@ -23,23 +24,23 @@ class WeatherService:
         self.default_city = self.config.get("weather", {}).get("city", "Berlin")
         self.default_country = self.config.get("weather", {}).get("country", "DE")
         
-        # Wetter-Icons
+        # Wetter-Icons (ASCII)
         self.weather_icons = {
-            "clear": "☀️",
-            "clouds": "☁️",
-            "rain": "🌧️",
-            "drizzle": "🌦️",
-            "thunderstorm": "⛈️",
-            "snow": "❄️",
-            "mist": "🌫️",
-            "fog": "🌫️",
-            "haze": "🌫️",
+            "clear": "[sunny]",
+            "clouds": "[cloudy]",
+            "rain": "[rain]",
+            "drizzle": "[drizzle]",
+            "thunderstorm": "[storm]",
+            "snow": "[snow]",
+            "mist": "[mist]",
+            "fog": "[fog]",
+            "haze": "[haze]",
         }
         
         # Wind-Richtungen
         self.wind_directions = {
-            "N": "Nord", "NE": "Nordost", "E": "Ost", "SE": "Südost",
-            "S": "Süd", "SW": "Südwest", "W": "West", "NW": "Nordwest"
+            "N": "Nord", "NE": "Nordost", "E": "Ost", "SE": "Suedost",
+            "S": "Sued", "SW": "Suedwest", "W": "West", "NW": "Nordwest"
         }
     
     def _load_config(self, path: str) -> dict:
@@ -56,12 +57,12 @@ class WeatherService:
         return self.wind_directions[directions[idx]]
     
     def _get_weather_icon(self, condition: str) -> str:
-        """Gibt passendes Wetter-Icon zurück"""
+        """Gibt passendes Wetter-Icon zurueck"""
         condition = condition.lower()
         for key, icon in self.weather_icons.items():
             if key in condition:
                 return icon
-        return "🌡️"
+        return "[temp]"
     
     # ===== OPEN-METEO (KOSTENLOS, KEIN API KEY) =====
     
@@ -93,7 +94,7 @@ class WeatherService:
             
             # Wetter-Code zu Text
             weather_codes = {
-                0: "Klar", 1: "Überwiegend klar", 2: "Teilweise bewölkt", 3: "Bewölkt",
+                0: "Klar", 1: "Ueberwiegend klar", 2: "Teilweise bewoelkt", 3: "Bewoelkt",
                 45: "Nebel", 48: "Reifnebel",
                 51: "Leichter Nieselregen", 53: "Nieselregen", 55: "Starker Nieselregen",
                 61: "Leichter Regen", 63: "Regen", 65: "Starker Regen",
@@ -130,7 +131,7 @@ class WeatherService:
             return {"error": str(e)}
     
     def _geocode_city(self, city: str) -> Optional[dict]:
-        """Findet Koordinaten für eine Stadt"""
+        """Findet Koordinaten fuer eine Stadt"""
         try:
             url = f"https://geocoding-api.open-meteo.com/v1/search?name={city}&count=1&language=de"
             response = requests.get(url, timeout=10)
@@ -255,7 +256,7 @@ class WeatherService:
             weather = self.get_weather_free(city)
         
         if "error" in weather:
-            return f"❌ Wetterfehler: {weather['error']}"
+            return f"[!] Wetterfehler: {weather['error']}"
         
         icon = self._get_weather_icon(weather.get("condition_id", weather.get("condition", "")))
         
@@ -263,11 +264,11 @@ class WeatherService:
 {icon} WETTER IN {weather['city'].upper()}, {weather.get('country', '')}
 {'='*40}
 
-🌡️ Temperatur: {weather['temperature']:.1f}°C
-🤔 Gefühlt wie: {weather['feels_like']:.1f}°C
-💧 Luftfeuchtigkeit: {weather['humidity']}%
-🌤️ Zustand: {weather['condition']}
-💨 Wind: {weather['wind_speed']:.1f} km/h aus {weather['wind_direction']}
+Temperatur: {weather['temperature']:.1f} C
+Gefuehlt wie: {weather['feels_like']:.1f} C
+Luftfeuchtigkeit: {weather['humidity']}%
+Zustand: {weather['condition']}
+Wind: {weather['wind_speed']:.1f} km/h aus {weather['wind_direction']}
 """
     
     def get_forecast_text(self, city: str = None, days: int = 5) -> str:
@@ -279,12 +280,12 @@ class WeatherService:
             forecast = weather.get("forecast", [])
         
         if not forecast:
-            return "❌ Keine Vorhersage verfügbar"
+            return "[!] Keine Vorhersage verfuegbar"
         
         city = city or self.default_city
         
         text = f"""
-📅 WETTER-VORHERSAGE FÜR {city.upper()}
+WETTER-VORHERSAGE FUER {city.upper()}
 {'='*40}
 """
         
@@ -295,61 +296,61 @@ class WeatherService:
             weekday = weekdays[date.weekday()]
             icon = self._get_weather_icon(day.get("condition", ""))
             
-            text += f"\n{weekday} {date.strftime('%d.%m')}: {icon} {day['min']:.0f}° - {day['max']:.0f}°C | {day['condition']}"
+            text += f"\n{weekday} {date.strftime('%d.%m')}: {icon} {day['min']:.0f} - {day['max']:.0f} C | {day['condition']}"
         
         return text
     
     def should_take_umbrella(self, city: str = None) -> str:
-        """Prüft ob Regenschirm nötig"""
+        """Prueft ob Regenschirm noetig"""
         if self.owm_api_key:
             weather = self.get_weather_owm(city)
         else:
             weather = self.get_weather_free(city)
         
         if "error" in weather:
-            return "🤷 Kann Wetter nicht abrufen"
+            return "[?] Kann Wetter nicht abrufen"
         
         condition = weather.get("condition", "").lower()
         rain_keywords = ["regen", "rain", "drizzle", "niesel", "schauer", "shower", "thunderstorm", "gewitter"]
         
         if any(kw in condition for kw in rain_keywords):
-            return f"☔ JA! Es gibt {weather['condition']}. Nimm einen Regenschirm mit!"
+            return f"[!] JA! Es gibt {weather['condition']}. Nimm einen Regenschirm mit!"
         elif weather.get("precipitation", 0) > 0:
-            return f"🌂 Vorsichtshalber ja - {weather.get('precipitation', 0)} mm Niederschlag erwartet"
+            return f"[?] Vorsichtshalber ja - {weather.get('precipitation', 0)} mm Niederschlag erwartet"
         else:
-            return f"☀️ Nein, kein Regen in Sicht. Es ist {weather['condition']}."
+            return f"[OK] Nein, kein Regen in Sicht. Es ist {weather['condition']}."
     
     def get_temperature(self, city: str = None) -> str:
-        """Gibt nur Temperatur zurück"""
+        """Gibt nur Temperatur zurueck"""
         if self.owm_api_key:
             weather = self.get_weather_owm(city)
         else:
             weather = self.get_weather_free(city)
         
         if "error" in weather:
-            return "🤷 Temperatur nicht verfügbar"
+            return "[?] Temperatur nicht verfuegbar"
         
-        return f"🌡️ In {weather['city']} sind es gerade {weather['temperature']:.1f}°C (gefühlt {weather['feels_like']:.1f}°C)"
+        return f"In {weather['city']} sind es gerade {weather['temperature']:.1f} C (gefuehlt {weather['feels_like']:.1f} C)"
     
     def compare_weather(self, city1: str, city2: str) -> str:
-        """Vergleicht Wetter zweier Städte"""
+        """Vergleicht Wetter zweier Staedte"""
         w1 = self.get_weather_free(city1)
         w2 = self.get_weather_free(city2)
         
         if "error" in w1 or "error" in w2:
-            return "❌ Konnte Wetter nicht vergleichen"
+            return "[!] Konnte Wetter nicht vergleichen"
         
         diff = w1["temperature"] - w2["temperature"]
         warmer = city1 if diff > 0 else city2
         
         return f"""
-🌍 WETTER-VERGLEICH
+WETTER-VERGLEICH
 {'='*40}
 
-📍 {w1['city']}: {w1['temperature']:.1f}°C, {w1['condition']}
-📍 {w2['city']}: {w2['temperature']:.1f}°C, {w2['condition']}
+{w1['city']}: {w1['temperature']:.1f} C, {w1['condition']}
+{w2['city']}: {w2['temperature']:.1f} C, {w2['condition']}
 
-🏆 {warmer} ist {abs(diff):.1f}°C wärmer
+{warmer} ist {abs(diff):.1f} C waermer
 """
 
 
@@ -363,7 +364,7 @@ def get_weather_service() -> WeatherService:
     return _weather
 
 
-# Convenience Funktionen für ULTRON
+# Convenience Funktionen fuer ULTRON
 def wetter(stadt: str = None) -> str:
     return get_weather_service().get_current(stadt)
 
