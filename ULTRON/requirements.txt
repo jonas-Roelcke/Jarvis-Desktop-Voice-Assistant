@@ -1,0 +1,156 @@
+# ============================================
+# ULTRON AI Assistant v2.0 - Dependencies
+# ============================================
+# Install with: pip install -r requirements.txt
+# ============================================
+
+# ==========================================
+# CORE DEPENDENCIES (Required)
+# ==========================================
+
+# Voice & Speech
+pyttsx3>=2.90                    # Text-to-Speech
+SpeechRecognition>=3.10.0        # Speech Recognition
+pyaudio>=0.2.13                  # Audio Input
+
+# System
+psutil>=5.9.0                    # System Monitoring
+requests>=2.28.0                 # HTTP Requests
+beautifulsoup4>=4.11.0           # HTML Parsing
+
+# Utilities
+pyjokes>=0.6.0                   # Jokes
+wikipedia>=1.4.0                 # Wikipedia
+Pillow>=9.0.0                    # Image Processing
+halo>=0.0.31                     # Terminal Spinner
+
+# ==========================================
+# AI & LLM INTEGRATION
+# ==========================================
+
+anthropic>=0.21.0                # Claude AI
+openai>=1.12.0                   # GPT-4 / ChatGPT
+ollama>=0.1.6                    # Local LLM (Ollama)
+
+# ==========================================
+# WEB & RESEARCH
+# ==========================================
+
+duckduckgo-search>=4.1.0         # DuckDuckGo Search (Free)
+googlesearch-python>=1.1.0       # Google Search
+feedparser>=6.0.0                # RSS Feeds
+newspaper3k>=0.2.8               # Article Extraction
+trafilatura>=1.6.0               # Web Scraping
+
+# ==========================================
+# SMART HOME (Philips Hue)
+# ==========================================
+# Uses REST API - no extra package needed
+# phue>=1.1 (optional alternative)
+
+# ==========================================
+# MUSIC & MEDIA
+# ==========================================
+
+spotipy>=2.23.0                  # Spotify API
+pygame>=2.1.0                    # Audio Playback
+
+# ==========================================
+# SYSTEM CONTROL
+# ==========================================
+
+screen-brightness-control>=0.19.0  # Brightness
+pycaw>=20230407                    # Windows Audio Control
+keyboard>=0.13.5                   # Keyboard Control
+pyautogui>=0.9.53                  # Mouse & Automation
+
+# ==========================================
+# CALENDAR & PRODUCTIVITY
+# ==========================================
+
+google-auth>=2.22.0               # Google Auth
+google-auth-oauthlib>=1.0.0       # OAuth for Google
+google-auth-httplib2>=0.1.0       # HTTP for Google
+google-api-python-client>=2.95.0  # Google Calendar API
+icalendar>=5.0.0                  # iCal Support
+
+# ==========================================
+# FINANCE & TRADING
+# ==========================================
+
+yfinance>=0.2.28                  # Stock Data
+pandas>=2.0.0                     # Data Analysis
+numpy>=1.24.0                     # Numerical Computing
+alpha_vantage>=2.3.1              # Additional Market Data
+
+# ==========================================
+# NOTES & KNOWLEDGE
+# ==========================================
+
+markdown>=3.4.0                   # Markdown Processing
+whoosh>=2.7.4                     # Full-Text Search
+python-frontmatter>=1.0.0         # Note Metadata
+
+# ==========================================
+# NOTIFICATIONS & UI
+# ==========================================
+
+plyer>=2.1.0                      # Cross-platform Notifications
+pynotifier>=0.5.0                 # Desktop Notifications
+
+# ==========================================
+# TRANSLATION
+# ==========================================
+
+deep-translator>=1.11.4           # DeepL & Google Translate
+
+# ==========================================
+# CLIPBOARD & UTILITIES
+# ==========================================
+
+pyperclip>=1.8.2                  # Clipboard Access
+python-dateutil>=2.8.2            # Date Parsing
+pytz>=2023.3                      # Timezone Handling
+schedule>=1.2.0                   # Task Scheduling
+apscheduler>=3.10.0               # Advanced Scheduling
+
+# ==========================================
+# OPTIONAL ENHANCEMENTS
+# ==========================================
+
+pywhatkit>=5.4                    # WhatsApp (optional)
+# selenium>=4.10.0                # Browser Automation
+# twilio>=8.5.0                   # SMS
+# slack-sdk>=3.21.0               # Slack
+# discord.py>=2.3.0               # Discord Bot
+
+# ==========================================
+# DEVELOPMENT TOOLS
+# ==========================================
+
+python-dotenv>=1.0.0              # Environment Variables
+colorama>=0.4.6                   # Colored Output
+rich>=13.4.0                      # Rich Terminal Output
+
+
+# ============================================
+# API KEYS SETUP
+# ============================================
+# Set environment variables OR fill config.json:
+#
+# ANTHROPIC_API_KEY    - Claude AI
+# OPENAI_API_KEY       - ChatGPT
+# PERPLEXITY_API_KEY   - Web Research
+# ALPHA_VANTAGE_API_KEY - Stock Data
+# SPOTIFY_CLIENT_ID    - Spotify
+# SPOTIFY_CLIENT_SECRET - Spotify
+# DEEPL_API_KEY        - DeepL Translate
+# HUE_BRIDGE_IP        - Philips Hue
+# EMAIL_ADDRESS        - Email
+# EMAIL_PASSWORD       - Email App Password
+#
+# Google Calendar:
+# 1. Create project at console.cloud.google.com
+# 2. Enable Calendar API
+# 3. Download credentials.json to ULTRON/data/
+# ============================================

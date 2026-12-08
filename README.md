@@ -1,14 +1,58 @@
-# Jarvis Desktop Voice Assistant🔥
+# Jarvis Desktop Voice Assistant 🖥
 
 <img src="https://giffiles.alphacoders.com/212/212508.gif" alt="">
 
+---
+
+# 🤖 NEU: ULTRON AI v2.0
+
+> **Die nächste Generation ist da!** ULTRON v2.0 erweitert den Original-Jarvis um KI-Chat, Web-Recherche, Smart Home und vieles mehr.
+
+<div align="center">
+
+[![Download ULTRON](https://img.shields.io/badge/📥_ULTRON_v2.0_Download-ZIP-blue?style=for-the-badge)](https://github.com/jonas-Roelcke/Jarvis-Desktop-Voice-Assistant/archive/refs/heads/ultron.zip)
+
+</div>
+
+### ⚡ ULTRON v2.0 Schnellstart
+
+```bash
+# Klonen & Starten
+git clone -b ultron https://github.com/jonas-Roelcke/Jarvis-Desktop-Voice-Assistant.git
+cd Jarvis-Desktop-Voice-Assistant/ULTRON
+pip install -r requirements.txt
+python ultron_v2.py
+```
+
+**Windows:** Einfach `install_and_start.bat` doppelklicken!
+
+### 🆕 ULTRON Features
+
+| Feature | Beschreibung |
+|---------|-------------|
+| 🧠 **KI-Chat** | Claude, GPT-4 oder Ollama (lokal) |
+| 🔍 **Web-Recherche** | Echtzeit mit Perplexity |
+| 📅 **Kalender** | Google Calendar Integration |
+| 📝 **Notizen** | Lokale Wissensdatenbank |
+| 💰 **Finanzen** | Aktien & Krypto Tracking |
+| ✉️ **Email** | Gmail Integration |
+| 🏠 **Smart Home** | Philips Hue Steuerung |
+| 🎵 **Spotify** | Musik-Kontrolle |
+| ⌨️ **Text-Modus** | Kein Mikrofon nötig! |
+
+➡️ **[Zur ULTRON Dokumentation](ULTRON/README.md)**
+
+---
+
+# 🎙 Original Jarvis
+
 **Have you ever wondered how cool it would be to have your own assistant? Imagine how easier it would be doing Wikipedia searches without opening web browsers, and performing many other daily tasks like playing music with the help of a single voice command, opening different browsers in just a voice command.**
 
-**This project is simple desktop voice assistant built with python named as “Jarvis Desktop Voice Assistant”. This project is fully completed and error free. It was compiled in VS Code Editor.**
+**This project is simple desktop voice assistant built with python named as "Jarvis Desktop Voice Assistant". This project is fully completed and error free. It was compiled in VS Code Editor.**
 
-**🔸 Let's be honest, it's not as intelligent as in the movie, but it can do a lot of cool things and automate your daily tasks you do on your personal computers/laptops.**
+**🎸 Let's be honest, it's not as intelligent as in the movie, but it can do a lot of cool things and automate your daily tasks you do on your personal computers/laptops.**
 
-## 📌Built with
+## 📄Built with
 
 <code><img height="30" src="https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/python/python.png"></code>
 
@@ -79,7 +123,7 @@ Python 3.6+
      deactivate
      ```
 
-## 📌Contributing
+## 📄Contributing
 
 Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
 
@@ -99,12 +143,12 @@ Please ⭐️ this repository if this project helped you!
 
 This project is [MIT](https://choosealicense.com/licenses/mit/) licensed.
 
-## 📌Learning Resources to Extend This Project
+## 📄Learning Resources to Extend This Project
 
 To build this project further and enhance its capabilities, a strong understanding of the following areas is recommended:
 
-### 🐍 Python Fundamentals
-Python is the core language behind this project. A solid grasp of syntax, control flow, functions, and error handling will help you modify and extend the assistant’s functionality.  
+### 📗 Python Fundamentals
+Python is the core language behind this project. A solid grasp of syntax, control flow, functions, and error handling will help you modify and extend the assistant's functionality.  
 👉 [Python Programming Course](https://www.mygreatlearning.com/academy/premium/master-python-programming)
 
 ### 🎙️ Voice Processing & NLP
@@ -115,11 +159,11 @@ Voice commands are processed using speech and text-based techniques. Understandi
 Currently, the assistant follows predefined logic. By integrating Generative AI concepts, it can be enhanced into a conversational assistant capable of generating intelligent responses and performing web-based tasks.  
 👉 [Introduction to Generative AI](https://www.mygreatlearning.com/academy/premium/master-generative-ai)
 
-### 👁️ Computer Vision
+### 🖼️ Computer Vision
 To make the assistant more advanced, computer vision can be introduced for features like face detection and gesture control. Learning image and video processing fundamentals is a good starting point.  
 👉 [Computer Vision Essentials](https://www.mygreatlearning.com/academy/learn-for-free/courses/computer-vision-essentials)
 
-### 📄 Related Reading
+### 📚 Related Reading
 For a conceptual overview of building voice assistants in Python, you can refer to this article: [CLICK HERE](https://www.mygreatlearning.com/blog/jarvis-desktop-assistant-python-project/)
 
 ---
