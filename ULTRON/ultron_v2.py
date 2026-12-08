@@ -1,13 +1,13 @@
 """
-██╗   ██╗██╗  ████████╗██████╗  ██████╗ ███╗   ██╗
-██║   ██║██║  ╚══██╔══╝██╔══██╗██╔═══██╗████╗  ██║
-██║   ██║██║     ██║   ██████╔╝██║   ██║██╔██╗ ██║
-██║   ██║██║     ██║   ██╔══██╗██║   ██║██║╚██╗██║
-╚██████╔╝███████╗██║   ██║  ██║╚██████╔╝██║ ╚████║
- ╚═════╝ ╚══════╝╚═╝   ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝
+███   █████  ██████████████  ███████ ████   ███
+███   █████  ██████████████████████████████  ███
+███   █████     ███   ██████████   ██████████ ███
+███   █████     ███   ██████████   ██████████████
+██████████████████   ███  █████████████ ██████
+ ███████ ███████████   ███  ███ ███████ ███  █████
                                                    
 ULTRON AI v2.0 - Advanced Desktop Voice Assistant
-With LLM Integration, Web Research, Calendar, Notes & Finance
+With LLM Integration, Web Research, Calendar, Notes, Finance & More
 
 Author: Jonas Roelcke / Atticus AI
 """
@@ -76,41 +76,113 @@ try:
 except ImportError:
     KEYBOARD_AVAILABLE = False
 
-# ULTRON Modules (new advanced features)
+# =============================================================================
+# ULTRON MODULES (Advanced Features)
+# =============================================================================
+
+# LLM Integration
 try:
     from modules.llm_integration import get_llm_manager, ask_ai
     LLM_AVAILABLE = True
 except ImportError:
     LLM_AVAILABLE = False
-    print("[WARNING] LLM module not available")
+    print("[INFO] LLM module not loaded - API keys needed")
 
+# Web Research
 try:
     from modules.web_research import get_research_manager, quick_research, get_latest_news
     RESEARCH_AVAILABLE = True
 except ImportError:
     RESEARCH_AVAILABLE = False
-    print("[WARNING] Web research module not available")
+    print("[INFO] Web research module not loaded")
 
+# Calendar
 try:
     from modules.calendar_integration import get_calendar_manager, add_event, get_today_agenda, get_next_appointment
     CALENDAR_AVAILABLE = True
 except ImportError:
     CALENDAR_AVAILABLE = False
-    print("[WARNING] Calendar module not available")
+    print("[INFO] Calendar module not loaded")
 
+# Notes System
 try:
     from modules.notes_system import get_notes_manager, quick_note, search_notes, get_recent_notes
     NOTES_AVAILABLE = True
 except ImportError:
     NOTES_AVAILABLE = False
-    print("[WARNING] Notes module not available")
+    print("[INFO] Notes module not loaded")
 
+# Finance Tracker
 try:
     from modules.finance_tracker import get_finance_manager, get_stock, get_crypto, get_portfolio
     FINANCE_AVAILABLE = True
 except ImportError:
     FINANCE_AVAILABLE = False
-    print("[WARNING] Finance module not available")
+    print("[INFO] Finance module not loaded")
+
+# Email Manager
+try:
+    from modules.email_manager import get_email_manager, send_email, check_emails, inbox_summary
+    EMAIL_AVAILABLE = True
+except ImportError:
+    EMAIL_AVAILABLE = False
+    print("[INFO] Email module not loaded")
+
+# Smart Home
+try:
+    from modules.smart_home import get_smart_home, licht_an, licht_aus, szene, guten_morgen, gute_nacht
+    SMART_HOME_AVAILABLE = True
+except ImportError:
+    SMART_HOME_AVAILABLE = False
+    print("[INFO] Smart Home module not loaded")
+
+# Spotify
+try:
+    from modules.spotify_control import get_spotify, musik_play, musik_pause, spiele_lied, was_läuft
+    SPOTIFY_AVAILABLE = True
+except ImportError:
+    SPOTIFY_AVAILABLE = False
+    print("[INFO] Spotify module not loaded")
+
+# System Control
+try:
+    from modules.system_control import get_system, öffne, schließe, system_status, lautstärke, sperren
+    SYSTEM_AVAILABLE = True
+except ImportError:
+    SYSTEM_AVAILABLE = False
+    print("[INFO] System Control module not loaded")
+
+# Weather
+try:
+    from modules.weather import get_weather_service, wetter, vorhersage, temperatur, regenschirm
+    WEATHER_AVAILABLE = True
+except ImportError:
+    WEATHER_AVAILABLE = False
+    print("[INFO] Weather module not loaded")
+
+# Translator
+try:
+    from modules.translator import get_translator, übersetze, auf_englisch, auf_deutsch
+    TRANSLATOR_AVAILABLE = True
+except ImportError:
+    TRANSLATOR_AVAILABLE = False
+    print("[INFO] Translator module not loaded")
+
+# Reminders
+try:
+    from modules.reminder import get_reminder_manager, erinnere_mich, timer, alarm, pomodoro
+    REMINDER_AVAILABLE = True
+except ImportError:
+    REMINDER_AVAILABLE = False
+    print("[INFO] Reminder module not loaded")
+
+# Clipboard
+try:
+    from modules.clipboard_manager import get_clipboard, kopiere, einfügen, clipboard_historie
+    CLIPBOARD_AVAILABLE = True
+except ImportError:
+    CLIPBOARD_AVAILABLE = False
+    print("[INFO] Clipboard module not loaded")
 
 
 # =============================================================================
@@ -215,9 +287,8 @@ class AdvancedFeatures:
         
         try:
             response = ask_ai(question)
-            # Kürze lange Antworten für Sprachausgabe
             if len(response) > 500:
-                spoken = response[:500] + "... Ich habe die vollständige Antwort in der Konsole ausgegeben."
+                spoken = response[:500] + "... Die vollständige Antwort ist in der Konsole."
                 print(f"\n📝 Vollständige Antwort:\n{response}\n")
             else:
                 spoken = response
@@ -246,7 +317,6 @@ class AdvancedFeatures:
     def web_research(self, query: str):
         """Führt eine Web-Recherche durch"""
         if not RESEARCH_AVAILABLE:
-            # Fallback: Google Suche öffnen
             self.engine.talk(f"Öffne Google Suche für {query}")
             webbrowser.open(f"https://www.google.com/search?q={query}")
             return
@@ -255,10 +325,9 @@ class AdvancedFeatures:
         
         try:
             result = quick_research(query)
-            # Kürze für Sprachausgabe
             if len(result) > 400:
                 spoken = result[:400] + "..."
-                print(f"\n📚 Vollständiges Ergebnis:\n{result}\n")
+                print(f"\n📝 Vollständiges Ergebnis:\n{result}\n")
             else:
                 spoken = result
             
@@ -434,8 +503,7 @@ class AdvancedFeatures:
                 self.engine.talk(
                     f"Dein Portfolio hat {portfolio['position_count']} Positionen "
                     f"mit einem Gesamtwert von {portfolio['total_value']:.2f} Euro. "
-                    f"Du bist {direction} mit {abs(portfolio['total_profit_loss']):.2f} Euro "
-                    f"oder {abs(portfolio['total_profit_loss_percent']):.1f} Prozent."
+                    f"Du bist {direction} mit {abs(portfolio['total_profit_loss']):.2f} Euro."
                 )
             else:
                 self.engine.talk("Dein Portfolio ist leer.")
@@ -462,6 +530,210 @@ class AdvancedFeatures:
                     )
             else:
                 self.engine.talk("Konnte Marktdaten nicht laden.")
+        except Exception as e:
+            self.engine.talk(f"Fehler: {e}")
+    
+    # === Email ===
+    
+    def check_inbox(self):
+        """Prüft Posteingang"""
+        if not EMAIL_AVAILABLE:
+            self.engine.talk("Email-Modul nicht verfügbar.")
+            return
+        
+        try:
+            result = check_emails()
+            self.engine.talk(result)
+        except Exception as e:
+            self.engine.talk(f"Email-Fehler: {e}")
+    
+    def summarize_inbox(self):
+        """Fasst Posteingang zusammen"""
+        if not EMAIL_AVAILABLE:
+            self.engine.talk("Email-Modul nicht verfügbar.")
+            return
+        
+        try:
+            summary = inbox_summary()
+            print(summary)  # Vollständig in Konsole
+            self.engine.talk("Ich habe deine Emails zusammengefasst. Details sind in der Konsole.")
+        except Exception as e:
+            self.engine.talk(f"Fehler: {e}")
+    
+    # === Smart Home ===
+    
+    def control_lights(self, action: str, target: str = None):
+        """Steuert Lichter"""
+        if not SMART_HOME_AVAILABLE:
+            self.engine.talk("Smart Home Modul nicht verfügbar.")
+            return
+        
+        try:
+            if action == "an":
+                result = licht_an(target)
+            elif action == "aus":
+                result = licht_aus(target)
+            else:
+                result = szene(action, target)
+            
+            self.engine.talk(result)
+        except Exception as e:
+            self.engine.talk(f"Smart Home Fehler: {e}")
+    
+    def run_smart_routine(self, routine: str):
+        """Führt Smart Home Routine aus"""
+        if not SMART_HOME_AVAILABLE:
+            self.engine.talk("Smart Home Modul nicht verfügbar.")
+            return
+        
+        try:
+            if routine == "morgen":
+                result = guten_morgen()
+            elif routine == "nacht":
+                result = gute_nacht()
+            else:
+                result = f"Unbekannte Routine: {routine}"
+            
+            self.engine.talk(result)
+        except Exception as e:
+            self.engine.talk(f"Fehler: {e}")
+    
+    # === Spotify ===
+    
+    def control_music(self, action: str, query: str = None):
+        """Steuert Musik"""
+        if not SPOTIFY_AVAILABLE:
+            self.engine.talk("Spotify Modul nicht verfügbar.")
+            return
+        
+        try:
+            if action == "play":
+                result = musik_play()
+            elif action == "pause":
+                result = musik_pause()
+            elif action == "spiele" and query:
+                result = spiele_lied(query)
+            elif action == "info":
+                result = was_läuft()
+            else:
+                result = "Unbekannter Musik-Befehl"
+            
+            self.engine.talk(result)
+        except Exception as e:
+            self.engine.talk(f"Musik-Fehler: {e}")
+    
+    # === Weather ===
+    
+    def get_weather(self, city: str = None):
+        """Holt Wetter"""
+        if not WEATHER_AVAILABLE:
+            self.engine.talk("Wetter-Modul nicht verfügbar.")
+            return
+        
+        try:
+            result = wetter(city)
+            print(result)  # Vollständig in Konsole
+            # Kurze Version sprechen
+            temp = temperatur(city)
+            self.engine.talk(temp)
+        except Exception as e:
+            self.engine.talk(f"Wetter-Fehler: {e}")
+    
+    def get_weather_forecast(self, city: str = None):
+        """Holt Wettervorhersage"""
+        if not WEATHER_AVAILABLE:
+            self.engine.talk("Wetter-Modul nicht verfügbar.")
+            return
+        
+        try:
+            result = vorhersage(city)
+            print(result)
+            self.engine.talk("Die Wettervorhersage ist in der Konsole.")
+        except Exception as e:
+            self.engine.talk(f"Fehler: {e}")
+    
+    def check_umbrella(self, city: str = None):
+        """Prüft ob Regenschirm nötig"""
+        if not WEATHER_AVAILABLE:
+            self.engine.talk("Wetter-Modul nicht verfügbar.")
+            return
+        
+        try:
+            result = regenschirm(city)
+            self.engine.talk(result)
+        except Exception as e:
+            self.engine.talk(f"Fehler: {e}")
+    
+    # === Translator ===
+    
+    def translate_text(self, text: str, target_lang: str):
+        """Übersetzt Text"""
+        if not TRANSLATOR_AVAILABLE:
+            self.engine.talk("Übersetzer-Modul nicht verfügbar.")
+            return
+        
+        try:
+            result = übersetze(text, target_lang)
+            print(result)
+            # Kurze Version
+            if target_lang.lower() in ['englisch', 'english', 'en']:
+                translated = auf_englisch(text)
+            elif target_lang.lower() in ['deutsch', 'german', 'de']:
+                translated = auf_deutsch(text)
+            else:
+                translated = übersetze(text, target_lang)
+            
+            self.engine.talk(f"Die Übersetzung lautet: {translated}")
+        except Exception as e:
+            self.engine.talk(f"Übersetzungs-Fehler: {e}")
+    
+    # === Reminders ===
+    
+    def set_reminder(self, message: str, when: str):
+        """Setzt Erinnerung"""
+        if not REMINDER_AVAILABLE:
+            self.engine.talk("Erinnerungs-Modul nicht verfügbar.")
+            return
+        
+        try:
+            result = erinnere_mich(message, when)
+            self.engine.talk(result)
+        except Exception as e:
+            self.engine.talk(f"Fehler: {e}")
+    
+    def set_timer(self, duration: str, name: str = "Timer"):
+        """Setzt Timer"""
+        if not REMINDER_AVAILABLE:
+            self.engine.talk("Timer-Modul nicht verfügbar.")
+            return
+        
+        try:
+            result = timer(duration, name)
+            self.engine.talk(result)
+        except Exception as e:
+            self.engine.talk(f"Fehler: {e}")
+    
+    def set_alarm(self, time_str: str, name: str = "Alarm"):
+        """Setzt Alarm"""
+        if not REMINDER_AVAILABLE:
+            self.engine.talk("Alarm-Modul nicht verfügbar.")
+            return
+        
+        try:
+            result = alarm(time_str, name)
+            self.engine.talk(result)
+        except Exception as e:
+            self.engine.talk(f"Fehler: {e}")
+    
+    def start_pomodoro(self):
+        """Startet Pomodoro"""
+        if not REMINDER_AVAILABLE:
+            self.engine.talk("Pomodoro nicht verfügbar.")
+            return
+        
+        try:
+            result = pomodoro()
+            self.engine.talk(result)
         except Exception as e:
             self.engine.talk(f"Fehler: {e}")
 
@@ -578,29 +850,25 @@ class BasicFeatures:
     
     def open_app(self, app_name: str):
         """Öffnet eine App"""
-        apps = {
-            "chrome": "chrome",
-            "firefox": "firefox",
-            "notepad": "notepad",
-            "rechner": "calc",
-            "calculator": "calc",
-            "explorer": "explorer",
-            "terminal": "cmd",
-            "word": "winword",
-            "excel": "excel",
-            "spotify": "spotify",
-            "discord": "discord",
-            "steam": "steam",
-            "code": "code",
-            "vs code": "code",
-        }
-        
-        app = apps.get(app_name.lower(), app_name)
-        try:
-            subprocess.Popen(app, shell=True)
-            self.engine.talk(f"Öffne {app_name}")
-        except:
-            self.engine.talk(f"Konnte {app_name} nicht öffnen")
+        if SYSTEM_AVAILABLE:
+            result = öffne(app_name)
+            self.engine.talk(result)
+        else:
+            # Fallback
+            apps = {
+                "chrome": "chrome", "firefox": "firefox", "notepad": "notepad",
+                "rechner": "calc", "calculator": "calc", "explorer": "explorer",
+                "terminal": "cmd", "word": "winword", "excel": "excel",
+                "spotify": "spotify", "discord": "discord", "steam": "steam",
+                "code": "code", "vs code": "code",
+            }
+            
+            app = apps.get(app_name.lower(), app_name)
+            try:
+                subprocess.Popen(app, shell=True)
+                self.engine.talk(f"Öffne {app_name}")
+            except:
+                self.engine.talk(f"Konnte {app_name} nicht öffnen")
 
 
 # =============================================================================
@@ -631,7 +899,7 @@ class ULTRON:
             greeting = "Gute Nacht"
         
         self.engine.talk(f"{greeting}! Ich bin {self.config.ASSISTANT_NAME} Version 2. "
-                        "Jetzt mit KI-Integration, Web-Recherche, Kalender, Notizen und Finanzen. "
+                        "Mit KI, Recherche, Kalender, Smart Home und mehr. "
                         "Wie kann ich dir helfen?")
     
     def show_capabilities(self):
@@ -652,37 +920,68 @@ class ULTRON:
   • "youtube [video]" - YouTube
   • "öffne [website]" - Website öffnen
 
-🧠 KI (NEU!):
+🧠 KI:
   • "frag [frage]" - KI-Frage stellen
   • "erkläre [thema]" - KI-Erklärung
   • "wechsle zu claude/gpt/ollama" - KI wechseln
 
-🔍 RECHERCHE (NEU!):
+🔍 RECHERCHE:
   • "recherchiere [thema]" - Web-Recherche
   • "nachrichten" - Aktuelle News
-  • "tech news" - Tech-Nachrichten
 
-📅 KALENDER (NEU!):
+📅 KALENDER:
   • "termine heute" - Heutige Termine
   • "nächster termin" - Nächster Termin
   • "termin [titel] [wann]" - Termin erstellen
 
-📝 NOTIZEN (NEU!):
+📝 NOTIZEN:
   • "notiz [text]" - Schnellnotiz
   • "suche notiz [thema]" - In Notizen suchen
-  • "letzte notizen" - Letzte Notizen
 
-💰 FINANZEN (NEU!):
+💰 FINANZEN:
   • "aktie [symbol]" - Aktienkurs
   • "bitcoin" / "ethereum" - Kryptokurs
   • "portfolio" - Portfolio-Übersicht
-  • "markt" - Marktübersicht
 
-😂 SPASS:
+📧 EMAIL:
+  • "emails prüfen" - Neue Emails
+  • "posteingang" - Inbox Zusammenfassung
+
+🏠 SMART HOME:
+  • "licht an/aus" - Lichter steuern
+  • "szene [name]" - Szene aktivieren
+  • "guten morgen/nacht" - Routinen
+
+🎵 MUSIK (Spotify):
+  • "musik play/pause" - Wiedergabe
+  • "spiele [lied]" - Lied abspielen
+  • "was läuft" - Aktueller Song
+
+🌤️ WETTER:
+  • "wetter" - Aktuelles Wetter
+  • "vorhersage" - Wettervorhersage
+  • "regenschirm" - Brauche ich einen?
+
+🌍 ÜBERSETZER:
+  • "übersetze [text] auf englisch"
+
+⏰ TIMER & ALARME:
+  • "timer 5 minuten"
+  • "alarm um 7 uhr"
+  • "erinnere mich an [text] in [zeit]"
+  • "pomodoro" - Pomodoro-Timer
+
+🔧 SYSTEM:
+  • "öffne [app]" - App öffnen
+  • "schließe [app]" - App schließen
+  • "system status" - PC-Status
+  • "lautstärke 50" - Lautstärke
+
+🎭 SPASS:
   • "witz" - Witz erzählen
   • "rechne [ausdruck]" - Berechnen
 
-🛑 STEUERUNG:
+🚪 STEUERUNG:
   • "beenden" - ULTRON beenden
   • "hilfe" - Diese Liste zeigen
 
@@ -737,14 +1036,11 @@ class ULTRON:
             self.advanced.get_next_event()
         
         elif command.startswith('termin '):
-            # Extrahiere Titel und Zeit
             parts = command.replace('termin ', '').strip()
-            # Versuche "morgen um 15 uhr meeting" zu parsen
             if ' um ' in parts or 'morgen' in parts or 'heute' in parts:
-                # Einfache Extraktion
                 self.advanced.add_calendar_event(parts, parts)
             else:
-                self.engine.talk("Bitte sage wann der Termin sein soll, z.B. 'Termin Meeting morgen um 15 Uhr'")
+                self.engine.talk("Bitte sage wann der Termin sein soll.")
         
         # === NOTIZEN ===
         elif command.startswith('notiz ') or command.startswith('merke '):
@@ -764,11 +1060,7 @@ class ULTRON:
             self.advanced.get_stock_price(symbol)
         
         elif any(crypto in command for crypto in ['bitcoin', 'btc', 'ethereum', 'eth', 'dogecoin', 'doge']):
-            crypto_map = {
-                'bitcoin': 'BTC', 'btc': 'BTC',
-                'ethereum': 'ETH', 'eth': 'ETH',
-                'dogecoin': 'DOGE', 'doge': 'DOGE'
-            }
+            crypto_map = {'bitcoin': 'BTC', 'btc': 'BTC', 'ethereum': 'ETH', 'eth': 'ETH', 'dogecoin': 'DOGE', 'doge': 'DOGE'}
             for name, symbol in crypto_map.items():
                 if name in command:
                     self.advanced.get_crypto_price(symbol)
@@ -779,6 +1071,116 @@ class ULTRON:
         
         elif 'markt' in command or 'börse' in command:
             self.advanced.get_market_overview()
+        
+        # === EMAIL ===
+        elif any(word in command for word in ['emails prüfen', 'email prüfen', 'neue mails']):
+            self.advanced.check_inbox()
+        
+        elif any(word in command for word in ['posteingang', 'inbox']):
+            self.advanced.summarize_inbox()
+        
+        # === SMART HOME ===
+        elif 'licht an' in command:
+            target = command.replace('licht an', '').strip() or None
+            self.advanced.control_lights("an", target)
+        
+        elif 'licht aus' in command:
+            target = command.replace('licht aus', '').strip() or None
+            self.advanced.control_lights("aus", target)
+        
+        elif command.startswith('szene '):
+            scene = command.replace('szene ', '').strip()
+            self.advanced.control_lights(scene)
+        
+        elif 'guten morgen' in command:
+            self.advanced.run_smart_routine("morgen")
+        
+        elif 'gute nacht' in command:
+            self.advanced.run_smart_routine("nacht")
+        
+        # === MUSIK ===
+        elif 'musik play' in command or 'musik starten' in command:
+            self.advanced.control_music("play")
+        
+        elif 'musik pause' in command or 'musik stopp' in command:
+            self.advanced.control_music("pause")
+        
+        elif command.startswith('spiele ') and 'youtube' not in command:
+            song = command.replace('spiele ', '').strip()
+            self.advanced.control_music("spiele", song)
+        
+        elif 'was läuft' in command or 'welcher song' in command:
+            self.advanced.control_music("info")
+        
+        # === WETTER ===
+        elif any(word in command for word in ['wetter', 'temperatur']):
+            city = None
+            if ' in ' in command:
+                city = command.split(' in ')[-1].strip()
+            self.advanced.get_weather(city)
+        
+        elif 'vorhersage' in command:
+            city = None
+            if ' in ' in command:
+                city = command.split(' in ')[-1].strip()
+            self.advanced.get_weather_forecast(city)
+        
+        elif 'regenschirm' in command or 'umbrella' in command:
+            self.advanced.check_umbrella()
+        
+        # === ÜBERSETZER ===
+        elif 'übersetze' in command or 'translate' in command:
+            # "übersetze hallo auf englisch"
+            parts = command.replace('übersetze ', '').replace('translate ', '')
+            if ' auf ' in parts:
+                text, lang = parts.rsplit(' auf ', 1)
+                self.advanced.translate_text(text.strip(), lang.strip())
+            else:
+                self.engine.talk("Sage z.B. 'übersetze Hallo auf Englisch'")
+        
+        # === TIMER & ALARME ===
+        elif command.startswith('timer '):
+            duration = command.replace('timer ', '').strip()
+            self.advanced.set_timer(duration)
+        
+        elif command.startswith('alarm '):
+            time_str = command.replace('alarm ', '').strip()
+            self.advanced.set_alarm(time_str)
+        
+        elif 'erinnere mich' in command:
+            # "erinnere mich an meeting in 30 minuten"
+            parts = command.replace('erinnere mich an ', '').replace('erinnere mich ', '')
+            if ' in ' in parts:
+                message, when = parts.rsplit(' in ', 1)
+                self.advanced.set_reminder(message, f"in {when}")
+            elif ' um ' in parts:
+                message, when = parts.rsplit(' um ', 1)
+                self.advanced.set_reminder(message, f"um {when}")
+            else:
+                self.engine.talk("Sage z.B. 'erinnere mich an Meeting in 30 Minuten'")
+        
+        elif 'pomodoro' in command:
+            self.advanced.start_pomodoro()
+        
+        # === SYSTEM ===
+        elif 'system status' in command or 'pc status' in command:
+            if SYSTEM_AVAILABLE:
+                result = system_status()
+                print(result)
+                self.engine.talk("System-Status ist in der Konsole.")
+            else:
+                self.basic.get_battery()
+        
+        elif 'lautstärke' in command or 'volume' in command:
+            numbers = re.findall(r'\d+', command)
+            if numbers and SYSTEM_AVAILABLE:
+                result = lautstärke(int(numbers[0]))
+                self.engine.talk(result)
+        
+        elif 'sperren' in command or 'lock' in command:
+            if SYSTEM_AVAILABLE:
+                result = sperren()
+                self.engine.talk(result)
         
         # === BASIC FEATURES ===
         elif any(word in command for word in ['uhrzeit', 'wie spät', 'zeit']):
@@ -803,7 +1205,7 @@ class ULTRON:
             query = command.replace('wikipedia ', '').strip()
             self.basic.search_wikipedia(query)
         
-        elif any(word in command for word in ['spiel', 'youtube']):
+        elif any(word in command for word in ['youtube']):
             query = re.sub(r'(spiel|auf youtube|youtube)', '', command).strip()
             if query:
                 self.basic.play_youtube(query)
@@ -814,6 +1216,14 @@ class ULTRON:
                 self.basic.open_website(target)
             else:
                 self.basic.open_app(target)
+        
+        elif command.startswith('schließe '):
+            app = command.replace('schließe ', '').strip()
+            if SYSTEM_AVAILABLE:
+                result = schließe(app)
+                self.engine.talk(result)
+            else:
+                self.engine.talk("System-Modul nicht verfügbar.")
         
         elif 'witz' in command:
             self.basic.tell_joke()
@@ -836,7 +1246,6 @@ class ULTRON:
         
         # === UNBEKANNT → KI FRAGEN ===
         else:
-            # Wenn LLM verfügbar, frage die KI
             if LLM_AVAILABLE:
                 self.engine.talk("Lass mich nachdenken...")
                 self.advanced.ask_ai_question(command)
@@ -861,7 +1270,15 @@ class ULTRON:
             "🔍 Web Research": RESEARCH_AVAILABLE,
             "📅 Kalender": CALENDAR_AVAILABLE,
             "📝 Notizen": NOTES_AVAILABLE,
-            "💰 Finanzen": FINANCE_AVAILABLE
+            "💰 Finanzen": FINANCE_AVAILABLE,
+            "📧 Email": EMAIL_AVAILABLE,
+            "🏠 Smart Home": SMART_HOME_AVAILABLE,
+            "🎵 Spotify": SPOTIFY_AVAILABLE,
+            "⚙️ System": SYSTEM_AVAILABLE,
+            "🌤️ Wetter": WEATHER_AVAILABLE,
+            "🌍 Übersetzer": TRANSLATOR_AVAILABLE,
+            "⏰ Reminder": REMINDER_AVAILABLE,
+            "📋 Clipboard": CLIPBOARD_AVAILABLE,
         }
         
         print("Module Status:")
@@ -897,15 +1314,15 @@ class ULTRON:
 
 if __name__ == "__main__":
     print("""
-    ██╗   ██╗██╗  ████████╗██████╗  ██████╗ ███╗   ██╗
-    ██║   ██║██║  ╚══██╔══╝██╔══██╗██╔═══██╗████╗  ██║
-    ██║   ██║██║     ██║   ██████╔╝██║   ██║██╔██╗ ██║
-    ██║   ██║██║     ██║   ██╔══██╗██║   ██║██║╚██╗██║
-    ╚██████╔╝███████╗██║   ██║  ██║╚██████╔╝██║ ╚████║
-     ╚═════╝ ╚══════╝╚═╝   ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝
+    ███   █████  ██████████████  ███████ ████   ███
+    ███   █████  ██████████████████████████████  ███
+    ███   █████     ███   ██████████   ██████████ ███
+    ███   █████     ███   ██████████   ██████████████
+    ██████████████████   ███  █████████████ ██████
+     ███████ ███████████   ███  ███ ███████ ███  █████
                         v2.0                          
     
-    Starting ULTRON AI Assistant with Advanced Features...
+    Starting ULTRON AI Assistant with All Modules...
     """)
     
     ultron = ULTRON()
