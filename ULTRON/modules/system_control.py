@@ -98,7 +98,7 @@ class SystemController:
     
     # ===== APP STEUERUNG =====
     
-    def open_app(self, app_name: str) -> str:
+    def open_application(self, app_name: str) -> str:
         """Oeffnet eine Anwendung"""
         app_name = app_name.lower().strip()
         
@@ -142,7 +142,7 @@ class SystemController:
         except Exception as e:
             return f"[!] Konnte {name} nicht starten: {e}"
     
-    def close_app(self, app_name: str) -> str:
+    def close_application(self, app_name: str) -> str:
         """Schliesst eine Anwendung"""
         app_name = app_name.lower().strip()
         
@@ -287,7 +287,7 @@ Festplatte:
             os.system("shutdown -c")
         return "[OK] Shutdown abgebrochen"
     
-    def sleep(self) -> str:
+    def sleep_mode(self) -> str:
         """Versetzt Computer in Ruhezustand"""
         if self.is_windows:
             os.system("rundll32.exe powrprof.dll,SetSuspendState 0,1,0")
@@ -309,7 +309,7 @@ Festplatte:
     
     # ===== LAUTSTAERKE & DISPLAY =====
     
-    def set_volume(self, level: int) -> str:
+    def set_sys_volume(self, level: int) -> str:
         """Setzt Systemlautstaerke (0-100)"""
         level = max(0, min(100, level))
         
@@ -364,7 +364,7 @@ Festplatte:
                 os.system("nircmd.exe mutesysvolume 0")
         return "[OK] Laut"
     
-    def set_brightness(self, level: int) -> str:
+    def set_sys_brightness(self, level: int) -> str:
         """Setzt Bildschirmhelligkeit (0-100)"""
         level = max(0, min(100, level))
         
@@ -429,45 +429,63 @@ def get_system() -> SystemController:
     return _system
 
 
-# Convenience Funktionen - ASCII kompatible Namen
-def oeffne(app: str) -> str:
-    return get_system().open_app(app)
+# ===== ENGLISH FUNCTION NAMES (Windows compatible) =====
 
-def schliesse(app: str) -> str:
-    return get_system().close_app(app)
+def open_app(app: str) -> str:
+    return get_system().open_application(app)
+
+def close_app(app: str) -> str:
+    return get_system().close_application(app)
 
 def system_status() -> str:
     return get_system().get_status_text()
 
-def herunterfahren(sekunden: int = 60) -> str:
-    return get_system().shutdown(sekunden)
+def shutdown_pc(seconds: int = 60) -> str:
+    return get_system().shutdown(seconds)
 
-def neustart(sekunden: int = 60) -> str:
-    return get_system().restart(sekunden)
+def restart_pc(seconds: int = 60) -> str:
+    return get_system().restart(seconds)
 
-def abbrechen() -> str:
+def cancel_shutdown_pc() -> str:
     return get_system().cancel_shutdown()
 
-def sperren() -> str:
+def lock_screen() -> str:
     return get_system().lock()
 
-def ruhezustand() -> str:
-    return get_system().sleep()
+def sleep_mode() -> str:
+    return get_system().sleep_mode()
 
-def lautstaerke(level: int) -> str:
-    return get_system().set_volume(level)
+def set_volume(level: int) -> str:
+    return get_system().set_sys_volume(level)
 
-def stumm() -> str:
+def mute_volume() -> str:
     return get_system().mute()
 
-def laut() -> str:
+def unmute_volume() -> str:
     return get_system().unmute()
 
-def helligkeit(level: int) -> str:
-    return get_system().set_brightness(level)
+def set_brightness(level: int) -> str:
+    return get_system().set_sys_brightness(level)
 
-def ordner(pfad: str) -> str:
-    return get_system().open_folder(pfad)
+def open_directory(path: str) -> str:
+    return get_system().open_folder(path)
 
-def papierkorb_leeren() -> str:
+def empty_recycle_bin() -> str:
     return get_system().empty_trash()
+
+
+# ===== GERMAN ALIASES (backwards compatible) =====
+
+oeffne = open_app
+schliesse = close_app
+herunterfahren = shutdown_pc
+neustart = restart_pc
+abbrechen = cancel_shutdown_pc
+sperren = lock_screen
+ruhezustand = sleep_mode
+lautstaerke = set_volume
+stumm = mute_volume
+laut = unmute_volume
+helligkeit = set_brightness
+ordner = open_directory
+papierkorb_leeren = empty_recycle_bin
