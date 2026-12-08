@@ -382,30 +382,43 @@ def get_clipboard() -> ClipboardManager:
     return _clipboard
 
 
-# Convenience Funktionen - ASCII kompatible Namen
-def kopiere(text: str) -> str:
+# ===== ENGLISH FUNCTION NAMES (Windows compatible) =====
+
+def copy_text(text: str) -> str:
     return get_clipboard().copy(text)
 
-def einfuegen() -> str:
+def paste_text() -> str:
     return get_clipboard().paste()
 
-def clipboard_historie(anzahl: int = 10) -> str:
-    return get_clipboard().get_history(anzahl)
+def clipboard_history(count: int = 10) -> str:
+    return get_clipboard().get_history(count)
 
-def clipboard_item(nummer: int) -> str:
-    return get_clipboard().get_history_item(nummer)
+def clipboard_item(number: int) -> str:
+    return get_clipboard().get_history_item(number)
 
-def snippet_speichern(name: str, text: str = None) -> str:
+def save_clip(name: str, text: str = None) -> str:
     return get_clipboard().save_snippet(name, text)
 
-def snippet_holen(name: str) -> str:
+def get_clip(name: str) -> str:
     return get_clipboard().get_snippet(name)
 
-def snippets_liste() -> str:
+def list_clips() -> str:
     return get_clipboard().list_snippets()
 
-def clipboard_analyse() -> str:
+def analyze_clip() -> str:
     return get_clipboard().analyze_clipboard()
 
-def clipboard_leeren() -> str:
+def clear_clip() -> str:
     return get_clipboard().clear()
+
+
+# ===== GERMAN ALIASES (backwards compatible) =====
+
+kopiere = copy_text
+einfuegen = paste_text
+clipboard_historie = clipboard_history
+snippet_speichern = save_clip
+snippet_holen = get_clip
+snippets_liste = list_clips
+clipboard_analyse = analyze_clip
+clipboard_leeren = clear_clip
